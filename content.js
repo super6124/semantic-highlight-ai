@@ -12,6 +12,10 @@
   // --- Synced Settings State ---
   let enableAiRouter = false;
   let customLibrary = [];
+  let installedPlugins =
+    typeof globalThis.cloneDefaultPlugins === 'function'
+      ? globalThis.cloneDefaultPlugins()
+      : [];
 
   // --- UI & Session State ---
   let isVisible = false;
@@ -58,10 +62,13 @@
 
   function loadSettings() {
     try {
-      chrome.storage.local.get(['enableAiRouter', 'customLibrary'], (data) => {
+      chrome.storage.local.get(['enableAiRouter', 'customLibrary', 'installedPlugins'], (data) => {
         if (chrome.runtime.lastError || !data) return;
         enableAiRouter = Boolean(data.enableAiRouter);
         customLibrary = normalizeLibrary(data.customLibrary);
+        if (typeof globalThis.normalizePlugins === 'function') {
+          installedPlugins = globalThis.normalizePlugins(data.installedPlugins);
+        }
         if (isVisible) {
           renderLibrarySection();
         }
@@ -76,6 +83,9 @@
       if (areaName !== 'local') return;
       if (changes.enableAiRouter) {
         enableAiRouter = Boolean(changes.enableAiRouter.newValue);
+      }
+      if (changes.installedPlugins && typeof globalThis.normalizePlugins === 'function') {
+        installedPlugins = globalThis.normalizePlugins(changes.installedPlugins.newValue);
       }
       if (changes.customLibrary) {
         customLibrary = normalizeLibrary(changes.customLibrary.newValue);
@@ -106,80 +116,51 @@
   const CHINESE_CHAR_RE = /[\u4e00-\u9fff]/;
   const LETTER_CHAR_RE = /[a-zA-Z\u00C0-\u024F\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF]/;
 
+  function matchesPlugin(plugin, trimmed) {
+    switch (plugin.matcherType) {
+      case 'currency':
+        return (
+          CURRENCY_SYMBOL_RE.test(trimmed) ||
+          CURRENCY_NUM_ZH_RE.test(trimmed) ||
+          CURRENCY_NUM_CODE_RE.test(trimmed) ||
+          CURRENCY_CODE_NUM_RE.test(trimmed)
+        );
+      case 'timezone':
+        return (
+          TZ_OFFSET_RE.test(trimmed) ||
+          TZ_TIME_CODE_RE.test(trimmed) ||
+          TZ_CODE_TIME_RE.test(trimmed)
+        );
+      case 'code':
+        return CODE_KEYWORD_RE.test(trimmed) || CODE_BRACES_RE.test(trimmed);
+      case 'foreign':
+        return !CHINESE_CHAR_RE.test(trimmed) && trimmed.length > 8 && LETTER_CHAR_RE.test(trimmed);
+      case 'regex':
+        if (!plugin.pattern) return false;
+        try {
+          const re = new RegExp(plugin.pattern, plugin.flags || 'i');
+          return re.test(trimmed);
+        } catch (_) {
+          return false;
+        }
+      default:
+        return false;
+    }
+  }
+
   function detectLayer1Rules(text) {
     const trimmed = text.trim();
+    if (!trimmed) return null;
 
-    // Priority 1: Currency
-    if (
-      CURRENCY_SYMBOL_RE.test(trimmed) ||
-      CURRENCY_NUM_ZH_RE.test(trimmed) ||
-      CURRENCY_NUM_CODE_RE.test(trimmed) ||
-      CURRENCY_CODE_NUM_RE.test(trimmed)
-    ) {
-      return {
-        category: 'currency',
-        actions: [
-          {
-            label: '💱 換算成港幣 (HKD)',
-            prompt: '請將選取文字中的所有外幣金額換算成港幣 (HKD)。第一行請用粗體直接列出最終港幣金額（如有多筆金額請同時列出各項與總計），第二行起簡要列出約略匯率換算算式，並註明為 AI 參考匯率估算。'
-          },
-          {
-            label: '📊 購買力對比',
-            prompt: '請將選取文字中的金額以香港日常生活情境進行購買力對比。第一行請用粗體寫出最直觀的核心對比（例如相當於多少頓茶餐廳、幾張機票或幾個月生活費等），第二行起簡要說明換算基準與對比細節。'
-          }
-        ]
-      };
-    }
-
-    // Priority 2: Time / Timezone
-    if (
-      TZ_OFFSET_RE.test(trimmed) ||
-      TZ_TIME_CODE_RE.test(trimmed) ||
-      TZ_CODE_TIME_RE.test(trimmed)
-    ) {
-      return {
-        category: 'timezone',
-        actions: [
-          {
-            label: '🕒 轉為香港時間 (HKT)',
-            prompt: '請將選取文字中的時間與時區轉換為香港時間 (HKT, UTC+8)。第一行請用粗體直接寫出轉換後的香港時間（若跨日請標明次日或前一日），第二行起簡要說明原時區與香港時間的時差換算。'
-          }
-        ]
-      };
-    }
-
-    // Priority 3: Code snippet
-    if (CODE_KEYWORD_RE.test(trimmed) || CODE_BRACES_RE.test(trimmed)) {
-      return {
-        category: 'code',
-        actions: [
-          {
-            label: '💻 解釋這段代碼',
-            prompt: '請用繁體中文簡潔解釋這段程式碼的功能與執行邏輯。第一行請用粗體一句話總結這段程式碼的核心用途，第二行起條列說明關鍵步驟與重點。'
-          },
-          {
-            label: '🐛 檢查潛在問題',
-            prompt: '請審查這段程式碼的潛在錯誤、邊界條件、效能或安全性問題。第一行請用粗體指出最關鍵的問題或結論，第二行起簡要說明原因並提供修正建議（如有修正程式碼請放在程式碼區塊中）。'
-          }
-        ]
-      };
-    }
-
-    // Priority 4: Pure foreign long sentence
-    if (!CHINESE_CHAR_RE.test(trimmed) && trimmed.length > 8 && LETTER_CHAR_RE.test(trimmed)) {
-      return {
-        category: 'foreign',
-        actions: [
-          {
-            label: '🌐 翻譯成繁體中文',
-            prompt: '請將選取的外文精準、自然地翻譯成繁體中文。第一行請用粗體直接給出完整譯文，第二行起如有專有名詞或語境補充可簡要說明。'
-          },
-          {
-            label: '📝 一句話總結',
-            prompt: '請用繁體中文一句話精準總結選取文字的核心重點。第一行請用粗體寫出該句總結，第二行可簡要補充關鍵要點。'
-          }
-        ]
-      };
+    for (const plugin of installedPlugins) {
+      if (!plugin || plugin.enabled === false) continue;
+      if (!Array.isArray(plugin.actions) || plugin.actions.length === 0) continue;
+      if (matchesPlugin(plugin, trimmed)) {
+        return {
+          category: plugin.id,
+          actions: plugin.actions,
+        };
+      }
     }
 
     return null;

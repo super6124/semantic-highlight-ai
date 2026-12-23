@@ -1,5 +1,9 @@
 'use strict';
 
+if (typeof importScripts === 'function') {
+  importScripts('plugins-defaults.js');
+}
+
 const PORT_NAME = 'semantic-ai-stream';
 
 const STORAGE_KEYS = [
@@ -9,6 +13,7 @@ const STORAGE_KEYS = [
   'enableAiRouter',
   'routerModel',
   'enableAgentTools',
+  'installedPlugins',
   'customLibrary',
 ];
 
@@ -211,6 +216,12 @@ function isValidConfig(cfg) {
  */
 async function loadConfig() {
   const raw = await chrome.storage.local.get(STORAGE_KEYS);
+  const installedPlugins =
+    typeof globalThis.normalizePlugins === 'function'
+      ? globalThis.normalizePlugins(raw.installedPlugins)
+      : Array.isArray(raw.installedPlugins)
+        ? raw.installedPlugins
+        : [];
   return {
     apiBaseUrl: typeof raw.apiBaseUrl === 'string' ? raw.apiBaseUrl.trim() : '',
     apiKey: typeof raw.apiKey === 'string' ? raw.apiKey.trim() : '',
@@ -219,8 +230,62 @@ async function loadConfig() {
     routerModel: typeof raw.routerModel === 'string' ? raw.routerModel.trim() : '',
     enableAgentTools:
       raw.enableAgentTools === undefined ? true : Boolean(raw.enableAgentTools),
+    installedPlugins,
     customLibrary: Array.isArray(raw.customLibrary) ? raw.customLibrary : [],
   };
+}
+
+/**
+ * Determine which Agent tools are active based on enableAgentTools and enabled plugins.
+ * Base sandbox JS interpreter (`run_javascript`) is always available when Agent mode is on;
+ * optional plugin tools (such as `get_exchange_rates`) are only exposed if an enabled plugin requests them.
+ * @param {{ enableAgentTools: boolean, installedPlugins: Array<{ enabled?: boolean, agentTools?: string[] }> }} config
+ * @returns {Array<Record<string, unknown>>}
+ */
+function getActiveAgentTools(config) {
+  if (config.enableAgentTools === false) {
+    return [];
+  }
+  const enabledPluginToolNames = new Set();
+  const plugins = Array.isArray(config.installedPlugins) ? config.installedPlugins : [];
+  for (const plugin of plugins) {
+    if (!plugin || plugin.enabled === false) continue;
+    if (Array.isArray(plugin.agentTools)) {
+      for (const toolName of plugin.agentTools) {
+        enabledPluginToolNames.add(toolName);
+      }
+    }
+  }
+  return AGENT_TOOLS_SCHEMA.filter((tool) => {
+    const name = tool?.function?.name;
+    if (name === 'run_javascript') return true;
+    return enabledPluginToolNames.has(name);
+  });
+}
+
+/**
+ * Build the dynamic Agent tools instruction block matching only currently active tools.
+ * @param {Array<Record<string, unknown>>} activeTools
+ * @returns {string}
+ */
+function buildAgentToolsPrompt(activeTools) {
+  if (!Array.isArray(activeTools) || activeTools.length === 0) {
+    return '';
+  }
+  const names = new Set(activeTools.map((t) => t?.function?.name));
+  const lines = [
+    '【可用工具（Agent 模式）】',
+    '當需要精準數學運算、時區／日期計算、正規表達式解析或資料轉換時，請主動呼叫以下工具，不要憑空心算：',
+  ];
+  if (names.has('get_exchange_rates')) {
+    lines.push('- `get_exchange_rates({ base, target })`：查詢指定基準貨幣的即時匯率。');
+  }
+  if (names.has('run_javascript')) {
+    lines.push(
+      '- `run_javascript({ code })`：在無網路的本機隔離沙盒中執行 JavaScript 進行精準計算；`code` 必須以 `return <結果>;` 結尾。'
+    );
+  }
+  return lines.join('\n');
 }
 
 /**
@@ -571,7 +636,7 @@ async function executeAgentTool(name, rawArgs, signal) {
  * @param {boolean} enableAgentTools
  * @returns {Array<{ role: string, content: string }>}
  */
-function buildPromptMessages(payload, enableAgentTools) {
+function buildPromptMessages(payload, activeTools) {
   const selectedText = typeof payload?.selectedText === 'string' ? payload.selectedText : '';
   const instruction = typeof payload?.instruction === 'string' ? payload.instruction.trim() : '';
   const systemPromptOverride =
@@ -579,8 +644,9 @@ function buildPromptMessages(payload, enableAgentTools) {
   const history = Array.isArray(payload?.history) ? payload.history : [];
 
   const systemParts = [BASE_SYSTEM_PROMPT];
-  if (enableAgentTools) {
-    systemParts.push(AGENT_TOOLS_PROMPT);
+  const toolsList = Array.isArray(activeTools) ? activeTools : activeTools ? AGENT_TOOLS_SCHEMA : [];
+  if (toolsList.length > 0) {
+    systemParts.push(buildAgentToolsPrompt(toolsList));
   }
   if (systemPromptOverride) {
     systemParts.push(systemPromptOverride);
@@ -1000,8 +1066,9 @@ chrome.runtime.onConnect.addListener((port) => {
         return;
       }
 
-      let useTools = config.enableAgentTools !== false;
-      let messages = buildPromptMessages(message.payload || {}, useTools);
+      let activeTools = getActiveAgentTools(config);
+      let useTools = activeTools.length > 0;
+      let messages = buildPromptMessages(message.payload || {}, activeTools);
       const endpoint = buildChatCompletionsUrl(config.apiBaseUrl);
       const headers = buildRequestHeaders(config);
 
@@ -1012,14 +1079,14 @@ chrome.runtime.onConnect.addListener((port) => {
           return;
         }
 
-        const allowToolsThisRound = useTools && round < MAX_TOOL_ROUNDS;
+        const allowToolsThisRound = useTools && activeTools.length > 0 && round < MAX_TOOL_ROUNDS;
         const requestBody = {
           model: config.mainModel,
           messages,
           stream: true,
         };
         if (allowToolsThisRound) {
-          requestBody.tools = AGENT_TOOLS_SCHEMA;
+          requestBody.tools = activeTools;
           requestBody.tool_choice = 'auto';
         }
 
@@ -1035,7 +1102,8 @@ chrome.runtime.onConnect.addListener((port) => {
           // Graceful fallback: retry round 0 without tools if the endpoint/model doesn't support tool calling
           if (round === 0 && allowToolsThisRound && isToolsUnsupportedError(response.status, detail)) {
             useTools = false;
-            messages = buildPromptMessages(message.payload || {}, false);
+            activeTools = [];
+            messages = buildPromptMessages(message.payload || {}, []);
             round = -1;
             continue;
           }

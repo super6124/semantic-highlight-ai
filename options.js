@@ -8,6 +8,7 @@
     'enableAiRouter',
     'routerModel',
     'enableAgentTools',
+    'installedPlugins',
     'customLibrary',
   ];
 
@@ -51,10 +52,19 @@
     newInstructionLabel: document.getElementById('newInstructionLabel'),
     newInstructionPrompt: document.getElementById('newInstructionPrompt'),
     libraryList: document.getElementById('libraryList'),
+    pluginsCount: document.getElementById('pluginsCount'),
+    restorePluginsBtn: document.getElementById('restorePluginsBtn'),
+    pluginsList: document.getElementById('pluginsList'),
+    addPluginForm: document.getElementById('addPluginForm'),
+    newPluginName: document.getElementById('newPluginName'),
+    newPluginPattern: document.getElementById('newPluginPattern'),
+    newPluginActionLabel: document.getElementById('newPluginActionLabel'),
+    newPluginActionPrompt: document.getElementById('newPluginActionPrompt'),
     toast: document.getElementById('toast'),
   };
 
   let currentLibrary = [];
+  let currentPlugins = [];
   let toastTimer = null;
 
   function generateId() {
@@ -178,6 +188,214 @@
     els.libraryList.appendChild(fragment);
   }
 
+  function getMatcherBadgeText(plugin) {
+    switch (plugin.matcherType) {
+      case 'currency':
+        return '內建規則：貨幣金額';
+      case 'timezone':
+        return '內建規則：時間／時區';
+      case 'code':
+        return '內建規則：程式碼';
+      case 'foreign':
+        return '內建規則：外文長句';
+      default:
+        return `Regex: /${plugin.pattern}/${plugin.flags || 'i'}`;
+    }
+  }
+
+  function renderPlugins() {
+    const enabledCount = currentPlugins.filter((p) => p.enabled !== false).length;
+    els.pluginsCount.textContent = `${enabledCount} / ${currentPlugins.length} 已啟用`;
+    els.pluginsList.textContent = '';
+
+    if (currentPlugins.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'library-empty';
+      empty.textContent = '目前未安裝任何語義外掛（僅保留基礎反白選取條）。可於下方新增自訂規則或點擊「還原預設外掛」。';
+      els.pluginsList.appendChild(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const plugin of currentPlugins) {
+      const row = document.createElement('div');
+      row.className = `plugin-item${plugin.enabled === false ? ' is-disabled' : ''}`;
+
+      const body = document.createElement('div');
+      body.className = 'library-item-body';
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'library-item-label';
+      titleEl.textContent = plugin.name;
+
+      const descEl = document.createElement('div');
+      descEl.className = 'library-item-prompt';
+      descEl.textContent =
+        plugin.description ||
+        `觸發後顯示按鈕：${plugin.actions.map((a) => a.label).join('、')}`;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'plugin-meta';
+
+      const matcherTag = document.createElement('span');
+      matcherTag.className = 'plugin-tag';
+      matcherTag.textContent = getMatcherBadgeText(plugin);
+      metaEl.appendChild(matcherTag);
+
+      if (Array.isArray(plugin.agentTools) && plugin.agentTools.includes('get_exchange_rates')) {
+        const toolTag = document.createElement('span');
+        toolTag.className = 'plugin-tag is-tool';
+        toolTag.textContent = '⚡ 即時匯率工具';
+        metaEl.appendChild(toolTag);
+      }
+
+      for (const act of plugin.actions) {
+        const actTag = document.createElement('span');
+        actTag.className = 'plugin-tag';
+        actTag.textContent = act.label;
+        metaEl.appendChild(actTag);
+      }
+
+      body.appendChild(titleEl);
+      body.appendChild(descEl);
+      body.appendChild(metaEl);
+
+      const controls = document.createElement('div');
+      controls.className = 'plugin-controls';
+
+      const switchLabel = document.createElement('label');
+      switchLabel.className = 'switch';
+      switchLabel.title = plugin.enabled === false ? '啟用此外掛' : '停用此外掛';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = plugin.enabled !== false;
+      checkbox.setAttribute('aria-label', `切換外掛：${plugin.name}`);
+      checkbox.addEventListener('change', () => handleTogglePlugin(plugin.id, checkbox.checked));
+
+      const slider = document.createElement('span');
+      slider.className = 'slider';
+
+      switchLabel.appendChild(checkbox);
+      switchLabel.appendChild(slider);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn btn-danger-ghost';
+      removeBtn.textContent = '🗑️ 移除';
+      removeBtn.addEventListener('click', () => handleRemovePlugin(plugin.id));
+
+      controls.appendChild(switchLabel);
+      controls.appendChild(removeBtn);
+
+      row.appendChild(body);
+      row.appendChild(controls);
+      fragment.appendChild(row);
+    }
+
+    els.pluginsList.appendChild(fragment);
+  }
+
+  async function savePlugins(nextPlugins) {
+    const normalized =
+      typeof globalThis.normalizePlugins === 'function'
+        ? globalThis.normalizePlugins(nextPlugins)
+        : nextPlugins;
+    await chrome.storage.local.set({ installedPlugins: normalized });
+    currentPlugins = normalized;
+    renderPlugins();
+  }
+
+  async function handleTogglePlugin(id, enabled) {
+    const next = currentPlugins.map((p) => (p.id === id ? { ...p, enabled: Boolean(enabled) } : p));
+    try {
+      await savePlugins(next);
+      showToast(enabled ? '✅ 已啟用外掛' : '⏸️ 已停用外掛', 'info');
+    } catch (err) {
+      showToast(`更新外掛狀態失敗：${err.message || err}`, 'error');
+    }
+  }
+
+  async function handleRemovePlugin(id) {
+    const target = currentPlugins.find((p) => p.id === id);
+    const next = currentPlugins.filter((p) => p.id !== id);
+    try {
+      await savePlugins(next);
+      showToast(`🗑️ 已移除外掛「${target ? target.name : id}」`, 'info');
+    } catch (err) {
+      showToast(`移除外掛失敗：${err.message || err}`, 'error');
+    }
+  }
+
+  async function handleRestoreDefaultPlugins() {
+    if (typeof globalThis.cloneDefaultPlugins !== 'function') return;
+    const defaults = globalThis.cloneDefaultPlugins();
+    const existingIds = new Set(currentPlugins.map((p) => p.id));
+    const customOnly = currentPlugins.filter((p) => !p.builtin);
+    const merged = [
+      ...defaults.map((def) => {
+        const prev = currentPlugins.find((p) => p.id === def.id);
+        return prev ? { ...def, enabled: true } : def;
+      }),
+      ...customOnly.filter((p) => !defaults.some((d) => d.id === p.id)),
+    ];
+    try {
+      await savePlugins(merged);
+      const restoredCount = defaults.filter((d) => !existingIds.has(d.id)).length;
+      showToast(
+        restoredCount > 0 ? `↺ 已還原 ${restoredCount} 個預設外掛` : '↺ 已重新啟用所有預設外掛',
+        'success'
+      );
+    } catch (err) {
+      showToast(`還原預設外掛失敗：${err.message || err}`, 'error');
+    }
+  }
+
+  async function handleAddPlugin(event) {
+    event.preventDefault();
+    const name = normalizeText(els.newPluginName.value);
+    const pattern = normalizeText(els.newPluginPattern.value);
+    const actionLabel = normalizeText(els.newPluginActionLabel.value);
+    const actionPrompt = normalizeText(els.newPluginActionPrompt.value);
+
+    if (!name || !pattern || !actionLabel || !actionPrompt) {
+      showToast('請完整填寫外掛名稱、正規表達式、按鈕標籤與執行指令。', 'error');
+      return;
+    }
+
+    try {
+      // Validate regex syntax before saving
+      new RegExp(pattern, 'i');
+    } catch (err) {
+      showToast(`正規表達式語法錯誤：${err.message || err}`, 'error');
+      return;
+    }
+
+    const newPlugin = {
+      id: `plugin-custom-${Date.now()}`,
+      name,
+      description: `自訂規則外掛（按鈕：${actionLabel}）`,
+      enabled: true,
+      builtin: false,
+      matcherType: 'regex',
+      pattern,
+      flags: 'i',
+      agentTools: [],
+      actions: [{ label: actionLabel, prompt: actionPrompt }],
+    };
+
+    try {
+      await savePlugins([...currentPlugins, newPlugin]);
+      els.newPluginName.value = '';
+      els.newPluginPattern.value = '';
+      els.newPluginActionLabel.value = '';
+      els.newPluginActionPrompt.value = '';
+      showToast(`✅ 已新增自訂外掛「${name}」`, 'success');
+    } catch (err) {
+      showToast(`新增外掛失敗：${err.message || err}`, 'error');
+    }
+  }
+
   async function loadInitialState() {
     try {
       const data = await chrome.storage.local.get(STORAGE_KEYS);
@@ -188,6 +406,12 @@
       els.routerModel.value = typeof data.routerModel === 'string' ? data.routerModel : '';
       els.enableAgentTools.checked = data.enableAgentTools !== false;
       updateRouterDimState();
+
+      currentPlugins =
+        typeof globalThis.normalizePlugins === 'function'
+          ? globalThis.normalizePlugins(data.installedPlugins)
+          : [];
+      renderPlugins();
 
       currentLibrary = sanitizeLibrary(data.customLibrary);
       renderLibrary();
@@ -533,6 +757,10 @@
     if (areaName !== 'local') {
       return;
     }
+    if (changes.installedPlugins && typeof globalThis.normalizePlugins === 'function') {
+      currentPlugins = globalThis.normalizePlugins(changes.installedPlugins.newValue);
+      renderPlugins();
+    }
     if (changes.customLibrary) {
       currentLibrary = sanitizeLibrary(changes.customLibrary.newValue);
       renderLibrary();
@@ -546,6 +774,8 @@
     els.enableAiRouter.addEventListener('change', updateRouterDimState);
     els.settingsForm.addEventListener('submit', handleSaveSettings);
     els.testConnectionBtn.addEventListener('click', handleTestConnection);
+    els.restorePluginsBtn.addEventListener('click', handleRestoreDefaultPlugins);
+    els.addPluginForm.addEventListener('submit', handleAddPlugin);
     els.addInstructionForm.addEventListener('submit', handleAddInstruction);
     els.exportLibraryBtn.addEventListener('click', handleExportLibrary);
     els.importLibraryBtn.addEventListener('click', handleTriggerImport);

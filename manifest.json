@@ -42,6 +42,7 @@
         "<all_urls>"
       ],
       "js": [
+        "plugins-defaults.js",
         "content.js"
       ],
       "run_at": "document_idle"

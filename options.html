@@ -497,6 +497,65 @@
       flex-wrap: wrap;
     }
 
+    .plugin-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      transition: border-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .plugin-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .plugin-item.is-disabled {
+      opacity: 0.62;
+    }
+
+    .plugin-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .plugin-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .plugin-tag.is-tool {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    .plugin-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .plugin-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     .library-list {
       display: flex;
       flex-direction: column;
@@ -607,13 +666,19 @@
         padding: 18px;
       }
 
-      .add-instruction-row {
+      .add-instruction-row,
+      .plugin-grid-2 {
         grid-template-columns: 1fr;
       }
 
+      .plugin-item,
       .library-item {
         flex-direction: column;
         align-items: stretch;
+      }
+
+      .plugin-controls {
+        justify-content: flex-end;
       }
 
       .library-item .btn-danger-ghost {
@@ -756,6 +821,84 @@
       </form>
     </section>
 
+    <section class="card" aria-labelledby="plugins-heading">
+      <div class="card-header">
+        <div>
+          <div class="card-title-group">
+            <h2 id="plugins-heading" class="card-title">🧩 語義功能外掛（Plugins）</h2>
+            <span id="pluginsCount" class="badge">0 個已啟用</span>
+          </div>
+          <p class="card-subtitle">核心底座僅為反白膠囊條；所有語義偵測與專屬工具（如匯率、時區、程式碼）皆可自由開關、移除或自訂。</p>
+        </div>
+        <div class="library-toolbar">
+          <button type="button" id="restorePluginsBtn" class="btn btn-secondary">↺ 還原預設外掛</button>
+        </div>
+      </div>
+
+      <div id="pluginsList" class="library-list" aria-live="polite"></div>
+
+      <form id="addPluginForm" class="add-instruction-panel" novalidate>
+        <div class="plugin-grid-2">
+          <div class="field">
+            <label class="field-label" for="newPluginName">
+              <span>新增自訂外掛名稱</span>
+              <span class="field-hint">例如：🔗 網址摘要</span>
+            </label>
+            <input
+              type="text"
+              id="newPluginName"
+              class="input"
+              placeholder="例如：📦 訂單 / 單號查詢"
+              maxlength="60"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label" for="newPluginPattern">
+              <span>觸發正規表達式（Regex）</span>
+              <span class="field-hint">不區分大小寫，符合即顯示按鈕</span>
+            </label>
+            <input
+              type="text"
+              id="newPluginPattern"
+              class="input input-mono"
+              placeholder="例如：^https?://|#[0-9]{4,}"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+
+        <div class="add-instruction-row">
+          <div class="field">
+            <label class="field-label" for="newPluginActionLabel">
+              <span>按鈕標籤</span>
+              <span class="field-hint">觸發時顯示在選取條上的按鈕文字</span>
+            </label>
+            <input
+              type="text"
+              id="newPluginActionLabel"
+              class="input"
+              placeholder="例如：🔍 解析內容"
+              maxlength="50"
+            />
+          </div>
+          <button type="submit" id="addPluginBtn" class="btn btn-primary">➕ 新增外掛</button>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="newPluginActionPrompt">
+            <span>執行指令（Prompt）</span>
+            <span class="field-hint">點擊按鈕時交給 AI 執行的指令</span>
+          </label>
+          <textarea
+            id="newPluginActionPrompt"
+            class="textarea"
+            placeholder="例如：請解析這段文字中的關鍵資訊，第一行用粗體總結結果。"
+          ></textarea>
+        </div>
+      </form>
+    </section>
+
     <section class="card" aria-labelledby="library-heading">
       <div class="card-header">
         <div class="card-title-group">
@@ -810,6 +953,7 @@
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="plugins-defaults.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
