@@ -39,11 +39,11 @@
 
   const DEFAULT_ACTIONS = [
     {
-      label: '💡 解釋重點',
+      label: '解釋重點',
       prompt: '請用繁體中文簡潔解釋選取文字的核心重點與含義。第一行請用粗體給出最直接的核心結論，第二行起簡要補充說明。'
     },
     {
-      label: '🌐 翻譯 / 潤飾',
+      label: '翻譯／潤飾',
       prompt: '如果選取文字是外文，請翻譯成自然流暢的繁體中文；如果已是中文，請檢查錯別字、語病並進行流暢潤飾。第一行請用粗體直接給出最終的翻譯或修正後完整句子，第二行起簡要說明修改重點。'
     }
   ];
@@ -344,7 +344,8 @@
   styleEl.textContent = `
     :host {
       all: initial;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
     }
 
     *, *::before, *::after {
@@ -352,77 +353,61 @@
     }
 
     .sh-panel {
-      --sh-bg: rgba(255, 255, 255, 0.86);
-      --sh-bg-elevated: rgba(248, 250, 252, 0.9);
-      --sh-border: rgba(15, 23, 42, 0.12);
-      --sh-border-strong: rgba(15, 23, 42, 0.18);
-      --sh-text: #0f172a;
-      --sh-text-muted: #475569;
-      --sh-accent: #2563eb;
-      --sh-accent-hover: #1d4ed8;
-      --sh-accent-soft: rgba(37, 99, 235, 0.12);
-      --sh-pill-bg: rgba(15, 23, 42, 0.05);
-      --sh-pill-hover: rgba(37, 99, 235, 0.12);
-      --sh-code-bg: rgba(15, 23, 42, 0.06);
-      --sh-shadow: 0 14px 40px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
-      --sh-error-bg: rgba(239, 68, 68, 0.1);
-      --sh-error-text: #b91c1c;
-      --sh-success-text: #15803d;
-      --sh-skeleton-a: rgba(15, 23, 42, 0.07);
-      --sh-skeleton-b: rgba(15, 23, 42, 0.14);
+      --unslop-color-background: #08090a;
+      --unslop-color-surface: #0f1011;
+      --unslop-color-surface-elevated: #161719;
+      --unslop-color-text: #f7f8f8;
+      --unslop-color-text-muted: #9297a1;
+      --unslop-color-border: rgba(255, 255, 255, 0.09);
+      --unslop-color-border-strong: rgba(255, 255, 255, 0.16);
+      --unslop-color-accent: #5e6ad2;
+      --unslop-color-accent-hover: #6c77de;
+      --unslop-color-accent-text: #ffffff;
+      --unslop-color-interactive: #1c1e22;
+      --unslop-color-interactive-hover: #25282e;
+      --unslop-color-success: #4cb782;
+      --unslop-color-warning: #d7a642;
+      --unslop-color-danger: #eb5757;
+      --unslop-color-info: #70a5eb;
+      --unslop-color-focus: #5e6ad2;
+      --unslop-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      --unslop-font-mono: "Berkeley Mono", SFMono-Regular, Consolas, monospace;
+      --unslop-radius-sm: 4px;
+      --unslop-radius-md: 6px;
+      --unslop-radius-lg: 8px;
+      --unslop-radius-full: 9999px;
+      --unslop-shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 16px 48px rgba(0, 0, 0, 0.42);
+      --unslop-duration: 140ms;
+      --unslop-easing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
       position: fixed;
       top: 0;
       left: 0;
-      width: 376px;
+      width: 384px;
       max-width: calc(100vw - 24px);
-      background: var(--sh-bg);
-      color: var(--sh-text);
-      border: 1px solid var(--sh-border);
-      border-radius: 16px;
-      box-shadow: var(--sh-shadow);
-      backdrop-filter: blur(16px) saturate(160%);
-      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      background: var(--unslop-color-surface);
+      color: var(--unslop-color-text);
+      border: 1px solid var(--unslop-color-border);
+      border-radius: var(--unslop-radius-lg);
+      box-shadow: var(--unslop-shadow-lg);
       pointer-events: auto;
       display: none;
       flex-direction: column;
       overflow: hidden;
       opacity: 0;
-      transform: translateY(4px) scale(0.985);
-      transition: opacity 0.15s ease, transform 0.15s ease;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      transform: translateY(4px);
+      transition: opacity var(--unslop-duration) var(--unslop-easing), transform var(--unslop-duration) var(--unslop-easing);
+      font-family: var(--unslop-font-sans);
       font-size: 13px;
       line-height: 1.5;
+      letter-spacing: -0.011em;
       -webkit-font-smoothing: antialiased;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .sh-panel {
-        --sh-bg: rgba(18, 22, 32, 0.86);
-        --sh-bg-elevated: rgba(30, 37, 52, 0.85);
-        --sh-border: rgba(255, 255, 255, 0.12);
-        --sh-border-strong: rgba(255, 255, 255, 0.2);
-        --sh-text: #f1f5f9;
-        --sh-text-muted: #94a3b8;
-        --sh-accent: #60a5fa;
-        --sh-accent-hover: #3b82f6;
-        --sh-accent-soft: rgba(96, 165, 250, 0.18);
-        --sh-pill-bg: rgba(255, 255, 255, 0.08);
-        --sh-pill-hover: rgba(96, 165, 250, 0.22);
-        --sh-code-bg: rgba(0, 0, 0, 0.35);
-        --sh-shadow: 0 18px 46px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
-        --sh-error-bg: rgba(239, 68, 68, 0.16);
-        --sh-error-text: #fca5a5;
-        --sh-success-text: #86efac;
-        --sh-skeleton-a: rgba(255, 255, 255, 0.08);
-        --sh-skeleton-b: rgba(255, 255, 255, 0.16);
-      }
     }
 
     .sh-panel.sh-visible {
       display: flex;
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
 
     .sh-header {
@@ -431,13 +416,14 @@
       justify-content: space-between;
       gap: 8px;
       padding: 8px 12px;
-      border-bottom: 1px solid var(--sh-border);
+      border-bottom: 1px solid var(--unslop-color-border);
+      background: var(--unslop-color-surface);
       user-select: none;
     }
 
     .sh-panel.sh-pinned .sh-header {
       cursor: grab;
-      background: var(--sh-accent-soft);
+      background: var(--unslop-color-surface-elevated);
     }
 
     .sh-panel.sh-pinned.sh-dragging .sh-header {
@@ -447,18 +433,18 @@
     .sh-brand {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 12px;
-      font-weight: 600;
-      color: var(--sh-text-muted);
+      font-weight: 500;
+      color: var(--unslop-color-text-muted);
       min-width: 0;
     }
 
     .sh-brand-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--sh-accent);
+      width: 6px;
+      height: 6px;
+      border-radius: var(--unslop-radius-full);
+      background: var(--unslop-color-accent);
       flex-shrink: 0;
     }
 
@@ -479,40 +465,43 @@
       appearance: none;
       border: 1px solid transparent;
       background: transparent;
-      color: var(--sh-text-muted);
+      color: var(--unslop-color-text-muted);
       width: 24px;
       height: 24px;
-      border-radius: 8px;
+      border-radius: var(--unslop-radius-sm);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1;
       padding: 0;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background-color var(--unslop-duration) var(--unslop-easing), color var(--unslop-duration) var(--unslop-easing);
     }
 
     .sh-icon-btn:hover {
-      background: var(--sh-pill-bg);
-      color: var(--sh-text);
+      background: var(--unslop-color-interactive);
+      color: var(--unslop-color-text);
+    }
+
+    .sh-icon-btn:focus-visible {
+      outline: 2px solid var(--unslop-color-focus);
+      outline-offset: 2px;
     }
 
     .sh-body {
-      padding: 10px 12px 12px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .sh-section-label {
       font-size: 11px;
-      font-weight: 600;
-      color: var(--sh-text-muted);
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
+      font-weight: 500;
+      color: var(--unslop-color-text-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
     }
 
     .sh-actions-row {
@@ -523,64 +512,65 @@
 
     .sh-pill {
       appearance: none;
-      border: 1px solid var(--sh-border);
-      background: var(--sh-pill-bg);
-      color: var(--sh-text);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12.5px;
+      border: 1px solid var(--unslop-color-border);
+      background: var(--unslop-color-interactive);
+      color: var(--unslop-color-text);
+      border-radius: var(--unslop-radius-md);
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
       font-weight: 500;
       font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background-color var(--unslop-duration) var(--unslop-easing), border-color var(--unslop-duration) var(--unslop-easing);
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .sh-pill:hover {
-      background: var(--sh-pill-hover);
-      border-color: var(--sh-accent);
+    .sh-pill:hover:not(:disabled) {
+      background: var(--unslop-color-interactive-hover);
+      border-color: var(--unslop-color-border-strong);
     }
 
-    .sh-pill:active {
-      transform: scale(0.97);
+    .sh-pill:focus-visible {
+      outline: 2px solid var(--unslop-color-focus);
+      outline-offset: 2px;
     }
 
     .sh-pill.sh-pill-active {
-      background: var(--sh-accent-soft);
-      border-color: var(--sh-accent);
-      color: var(--sh-accent);
+      background: var(--unslop-color-accent);
+      border-color: var(--unslop-color-accent);
+      color: var(--unslop-color-accent-text);
     }
 
     .sh-pill:disabled {
-      opacity: 0.55;
-      cursor: default;
-      transform: none;
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .sh-skeleton {
       height: 28px;
-      width: 118px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--sh-skeleton-a) 25%, var(--sh-skeleton-b) 50%, var(--sh-skeleton-a) 75%);
-      background-size: 200% 100%;
-      animation: sh-shimmer 1.2s infinite linear;
+      width: 112px;
+      border-radius: var(--unslop-radius-md);
+      background: var(--unslop-color-interactive);
+      border: 1px solid var(--unslop-color-border);
+      animation: sh-pulse 1.2s ease-in-out infinite;
     }
 
-    @keyframes sh-shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
+    @keyframes sh-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
     }
 
     .sh-library-section {
       display: none;
-      padding-top: 6px;
-      border-top: 1px dashed var(--sh-border);
+      padding-top: 10px;
+      border-top: 1px solid var(--unslop-color-border);
     }
 
     .sh-library-section.sh-has-items {
@@ -590,68 +580,73 @@
     .sh-input-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .sh-input {
       flex: 1;
       min-width: 0;
       height: 32px;
-      padding: 0 11px;
-      border-radius: 999px;
-      border: 1px solid var(--sh-border-strong);
-      background: var(--sh-bg-elevated);
-      color: var(--sh-text);
+      padding: 0 10px;
+      border-radius: var(--unslop-radius-md);
+      border: 1px solid var(--unslop-color-border);
+      background: var(--unslop-color-background);
+      color: var(--unslop-color-text);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color var(--unslop-duration) var(--unslop-easing);
     }
 
     .sh-input::placeholder {
-      color: var(--sh-text-muted);
+      color: var(--unslop-color-text-muted);
     }
 
     .sh-input:focus {
-      border-color: var(--sh-accent);
-      box-shadow: 0 0 0 2px var(--sh-accent-soft);
+      border-color: var(--unslop-color-focus);
+    }
+
+    .sh-input:focus-visible {
+      outline: 2px solid var(--unslop-color-focus);
+      outline-offset: 1px;
     }
 
     .sh-primary-btn {
       appearance: none;
-      border: none;
-      background: var(--sh-accent);
-      color: #ffffff;
+      border: 1px solid var(--unslop-color-accent);
+      background: var(--unslop-color-accent);
+      color: var(--unslop-color-accent-text);
       height: 32px;
-      padding: 0 13px;
-      border-radius: 999px;
+      padding: 0 12px;
+      border-radius: var(--unslop-radius-md);
       font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background-color var(--unslop-duration) var(--unslop-easing), opacity var(--unslop-duration) var(--unslop-easing);
     }
 
-    .sh-primary-btn:hover {
-      background: var(--sh-accent-hover);
+    .sh-primary-btn:hover:not(:disabled) {
+      background: var(--unslop-color-accent-hover);
     }
 
-    .sh-primary-btn:active {
-      transform: scale(0.97);
+    .sh-primary-btn:focus-visible {
+      outline: 2px solid var(--unslop-color-focus);
+      outline-offset: 2px;
     }
 
     .sh-primary-btn:disabled {
-      opacity: 0.6;
-      cursor: default;
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
-    /* Result Card */
+    /* Result Area */
     .sh-result-wrap {
       max-height: 0;
       opacity: 0;
       overflow: hidden;
-      transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.2s ease;
+      transition: max-height var(--unslop-duration) var(--unslop-easing), opacity var(--unslop-duration) var(--unslop-easing);
     }
 
     .sh-result-wrap.sh-open {
@@ -660,8 +655,8 @@
     }
 
     .sh-result-card {
-      border-top: 1px solid var(--sh-border);
-      padding-top: 10px;
+      border-top: 1px solid var(--unslop-color-border);
+      padding-top: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -672,8 +667,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 11.5px;
-      color: var(--sh-text-muted);
+      font-size: 12px;
+      color: var(--unslop-color-text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .sh-result-status {
@@ -687,11 +683,11 @@
     }
 
     .sh-spinner {
-      width: 11px;
-      height: 11px;
-      border: 2px solid var(--sh-border-strong);
-      border-top-color: var(--sh-accent);
-      border-radius: 50%;
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid var(--unslop-color-border-strong);
+      border-top-color: var(--unslop-color-accent);
+      border-radius: var(--unslop-radius-full);
       animation: sh-spin 0.7s linear infinite;
       flex-shrink: 0;
       display: none;
@@ -707,47 +703,57 @@
 
     .sh-save-lib-btn {
       appearance: none;
-      border: 1px solid var(--sh-border);
-      background: var(--sh-pill-bg);
-      color: var(--sh-text);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 11.5px;
+      border: 1px solid var(--unslop-color-border);
+      background: var(--unslop-color-interactive);
+      color: var(--unslop-color-text);
+      border-radius: var(--unslop-radius-md);
+      height: 24px;
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 500;
       font-family: inherit;
       cursor: pointer;
       flex-shrink: 0;
       display: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background-color var(--unslop-duration) var(--unslop-easing), border-color var(--unslop-duration) var(--unslop-easing);
     }
 
     .sh-save-lib-btn.sh-show {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
     }
 
     .sh-save-lib-btn:hover:not(:disabled) {
-      background: var(--sh-pill-hover);
-      border-color: var(--sh-accent);
+      background: var(--unslop-color-interactive-hover);
+      border-color: var(--unslop-color-border-strong);
+    }
+
+    .sh-save-lib-btn:focus-visible {
+      outline: 2px solid var(--unslop-color-focus);
+      outline-offset: 2px;
     }
 
     .sh-save-lib-btn:disabled {
-      color: var(--sh-success-text);
-      border-color: transparent;
+      color: var(--unslop-color-success);
+      border-color: var(--unslop-color-border);
+      background: var(--unslop-color-surface-elevated);
       cursor: default;
     }
 
     .sh-result-body {
-      max-height: 300px;
+      max-height: 296px;
       overflow-y: auto;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--sh-bg-elevated);
-      border: 1px solid var(--sh-border);
+      padding: 12px;
+      border-radius: var(--unslop-radius-md);
+      background: var(--unslop-color-surface-elevated);
+      border: 1px solid var(--unslop-color-border);
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.55;
       word-break: break-word;
+      font-variant-numeric: tabular-nums;
       scrollbar-width: thin;
+      scrollbar-color: var(--unslop-color-border-strong) transparent;
     }
 
     .sh-result-body::-webkit-scrollbar {
@@ -755,76 +761,78 @@
     }
 
     .sh-result-body::-webkit-scrollbar-thumb {
-      background: var(--sh-border-strong);
-      border-radius: 999px;
+      background: var(--unslop-color-border-strong);
+      border-radius: var(--unslop-radius-full);
     }
 
     .sh-first-line {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
-      line-height: 1.5;
-      color: var(--sh-text);
-      margin-bottom: 4px;
+      line-height: 1.45;
+      color: var(--unslop-color-text);
+      margin-bottom: 6px;
     }
 
     .sh-line {
-      color: var(--sh-text);
+      color: var(--unslop-color-text);
     }
 
     .sh-spacer {
-      height: 6px;
+      height: 8px;
     }
 
     .sh-link {
-      color: var(--sh-accent);
+      color: var(--unslop-color-info);
       text-decoration: underline;
       text-underline-offset: 2px;
       word-break: break-all;
     }
 
     .sh-link:hover {
-      color: var(--sh-accent-hover);
+      color: var(--unslop-color-text);
     }
 
     .sh-inline-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--unslop-font-mono);
       font-size: 12px;
-      padding: 1px 5px;
-      border-radius: 5px;
-      background: var(--sh-code-bg);
+      padding: 1px 4px;
+      border-radius: var(--unslop-radius-sm);
+      background: var(--unslop-color-background);
+      border: 1px solid var(--unslop-color-border);
     }
 
     .sh-code-wrap {
-      margin: 6px 0;
-      border-radius: 10px;
+      margin: 8px 0;
+      border-radius: var(--unslop-radius-md);
       overflow: hidden;
-      border: 1px solid var(--sh-border);
-      background: var(--sh-code-bg);
+      border: 1px solid var(--unslop-color-border);
+      background: var(--unslop-color-background);
     }
 
     .sh-code-lang {
-      font-size: 10.5px;
-      color: var(--sh-text-muted);
-      padding: 3px 10px;
-      border-bottom: 1px solid var(--sh-border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--unslop-color-text-muted);
+      padding: 4px 10px;
+      border-bottom: 1px solid var(--unslop-color-border);
+      font-family: var(--unslop-font-mono);
     }
 
     .sh-code-block {
       margin: 0;
       padding: 8px 10px;
       overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--unslop-font-mono);
       font-size: 12px;
       line-height: 1.5;
       white-space: pre;
     }
 
     .sh-error-box {
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--sh-error-bg);
-      color: var(--sh-error-text);
+      padding: 10px 12px;
+      border-radius: var(--unslop-radius-md);
+      background: var(--unslop-color-background);
+      border: 1px solid var(--unslop-color-danger);
+      color: var(--unslop-color-danger);
       font-size: 12.5px;
       display: flex;
       flex-direction: column;
@@ -834,20 +842,27 @@
     .sh-setup-btn {
       align-self: flex-start;
       appearance: none;
-      border: 1px solid var(--sh-border-strong);
-      background: var(--sh-bg);
-      color: var(--sh-text);
-      border-radius: 999px;
-      padding: 4px 12px;
+      border: 1px solid var(--unslop-color-border-strong);
+      background: var(--unslop-color-interactive);
+      color: var(--unslop-color-text);
+      border-radius: var(--unslop-radius-md);
+      height: 28px;
+      padding: 0 10px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       font-family: inherit;
       cursor: pointer;
+      transition: background-color var(--unslop-duration) var(--unslop-easing), border-color var(--unslop-duration) var(--unslop-easing);
     }
 
     .sh-setup-btn:hover {
-      border-color: var(--sh-accent);
-      color: var(--sh-accent);
+      background: var(--unslop-color-interactive-hover);
+      border-color: var(--unslop-color-accent);
+    }
+
+    .sh-setup-btn:focus-visible {
+      outline: 2px solid var(--unslop-color-focus);
+      outline-offset: 2px;
     }
 
     .sh-toolbar {
@@ -859,30 +874,36 @@
 
     .sh-tool-btn {
       appearance: none;
-      border: 1px solid var(--sh-border);
-      background: var(--sh-pill-bg);
-      color: var(--sh-text);
-      border-radius: 999px;
-      padding: 4px 10px;
+      border: 1px solid var(--unslop-color-border);
+      background: var(--unslop-color-interactive);
+      color: var(--unslop-color-text);
+      border-radius: var(--unslop-radius-md);
+      height: 28px;
+      padding: 0 10px;
       font-size: 12px;
+      font-weight: 500;
       font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background-color var(--unslop-duration) var(--unslop-easing), border-color var(--unslop-duration) var(--unslop-easing);
     }
 
     .sh-tool-btn:hover:not(:disabled) {
-      background: var(--sh-pill-hover);
-      border-color: var(--sh-accent);
+      background: var(--unslop-color-interactive-hover);
+      border-color: var(--unslop-color-border-strong);
+    }
+
+    .sh-tool-btn:focus-visible {
+      outline: 2px solid var(--unslop-color-focus);
+      outline-offset: 2px;
     }
 
     .sh-tool-btn.sh-active {
-      background: var(--sh-accent-soft);
-      border-color: var(--sh-accent);
-      color: var(--sh-accent);
-      font-weight: 600;
+      background: var(--unslop-color-accent);
+      border-color: var(--unslop-color-accent);
+      color: var(--unslop-color-accent-text);
     }
 
     .sh-tool-btn:disabled {
@@ -897,8 +918,8 @@
     .sh-followup-row {
       display: none;
       align-items: center;
-      gap: 6px;
-      padding-top: 2px;
+      gap: 8px;
+      padding-top: 4px;
     }
 
     .sh-followup-row.sh-open {
@@ -908,18 +929,17 @@
     .sh-tool-status-pill {
       display: none;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       align-self: flex-start;
       max-width: 100%;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--sh-border);
-      background: var(--sh-accent-soft);
-      color: var(--sh-accent);
+      padding: 4px 10px;
+      border-radius: var(--unslop-radius-full);
+      border: 1px solid var(--unslop-color-border);
+      background: var(--unslop-color-surface-elevated);
+      color: var(--unslop-color-info);
       font-size: 12px;
       font-weight: 500;
-      line-height: 1.3;
-      animation: sh-status-pulse 1.5s ease-in-out infinite;
+      line-height: 1.35;
     }
 
     .sh-tool-status-pill.sh-show {
@@ -929,14 +949,28 @@
     .sh-tool-status-dot {
       width: 6px;
       height: 6px;
-      border-radius: 50%;
-      background: currentColor;
+      border-radius: var(--unslop-radius-full);
+      background: var(--unslop-color-info);
       flex-shrink: 0;
     }
 
-    @keyframes sh-status-pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
+    @media (prefers-reduced-motion: reduce) {
+      .sh-panel,
+      .sh-icon-btn,
+      .sh-pill,
+      .sh-input,
+      .sh-primary-btn,
+      .sh-result-wrap,
+      .sh-save-lib-btn,
+      .sh-setup-btn,
+      .sh-tool-btn {
+        transition: none;
+      }
+
+      .sh-skeleton,
+      .sh-spinner {
+        animation: none;
+      }
     }
   `;
 
@@ -960,7 +994,7 @@
     <div class="sh-body">
       <div class="sh-actions-row" data-sh-actions></div>
       <div class="sh-library-section" data-sh-library-section>
-        <div class="sh-section-label">📌 我的選擇庫</div>
+        <div class="sh-section-label">我的選擇庫</div>
         <div class="sh-actions-row" data-sh-library-list></div>
       </div>
       <div class="sh-input-row">
@@ -974,7 +1008,7 @@
               <span class="sh-spinner" data-sh-spinner></span>
               <span data-sh-status-text>準備中...</span>
             </span>
-            <button type="button" class="sh-save-lib-btn" data-sh-save-lib>💾 存入選擇庫</button>
+            <button type="button" class="sh-save-lib-btn" data-sh-save-lib>存入選擇庫</button>
           </div>
           <div class="sh-tool-status-pill" data-sh-tool-status role="status" aria-live="polite">
             <span class="sh-tool-status-dot"></span>
@@ -982,10 +1016,10 @@
           </div>
           <div class="sh-result-body" data-sh-result-body></div>
           <div class="sh-toolbar">
-            <button type="button" class="sh-tool-btn" data-sh-copy>📋 複製</button>
-            <button type="button" class="sh-tool-btn sh-hidden" data-sh-replace>✍️ 替換選取文字</button>
-            <button type="button" class="sh-tool-btn" data-sh-followup-toggle>💬 追問</button>
-            <button type="button" class="sh-tool-btn" data-sh-pin>📌 釘選</button>
+            <button type="button" class="sh-tool-btn" data-sh-copy>複製</button>
+            <button type="button" class="sh-tool-btn sh-hidden" data-sh-replace>替換選取文字</button>
+            <button type="button" class="sh-tool-btn" data-sh-followup-toggle>追問</button>
+            <button type="button" class="sh-tool-btn" data-sh-pin>釘選</button>
           </div>
           <div class="sh-followup-row" data-sh-followup-row>
             <input type="text" class="sh-input" data-sh-followup-input placeholder="針對以上結果繼續追問..." autocomplete="off" />
@@ -1147,11 +1181,11 @@
   function updatePinButtonUI() {
     if (isPinned) {
       pinBtn.classList.add('sh-active');
-      pinBtn.textContent = '📌 已釘選';
+      pinBtn.textContent = '已釘選';
       panel.classList.add('sh-pinned');
     } else {
       pinBtn.classList.remove('sh-active');
-      pinBtn.textContent = '📌 釘選';
+      pinBtn.textContent = '釘選';
       panel.classList.remove('sh-pinned');
     }
   }
@@ -1286,7 +1320,7 @@
 
     // Show save-to-library button only for newly typed ad-hoc instructions not already saved
     if (isCurrentAdHoc && !isInstructionInLibrary(trimmedInstruction)) {
-      saveLibBtn.textContent = '💾 存入選擇庫';
+      saveLibBtn.textContent = '存入選擇庫';
       saveLibBtn.disabled = false;
       saveLibBtn.classList.add('sh-show');
     } else {
@@ -1401,7 +1435,7 @@
       const setupBtn = document.createElement('button');
       setupBtn.type = 'button';
       setupBtn.className = 'sh-setup-btn';
-      setupBtn.textContent = '⚙️ 前往設定頁';
+      setupBtn.textContent = '前往設定';
       setupBtn.addEventListener('click', () => {
         try {
           chrome.runtime.sendMessage({ type: 'OPEN_OPTIONS' });
@@ -1463,7 +1497,7 @@
         const updated = alreadyExists ? existing : [...existing, newItem];
         chrome.storage.local.set({ customLibrary: updated }, () => {
           customLibrary = updated;
-          saveLibBtn.textContent = '✅ 已存入';
+          saveLibBtn.textContent = '已存入';
           saveLibBtn.disabled = true;
           renderLibrarySection();
         });
@@ -1477,9 +1511,9 @@
     if (!currentRawText) return;
     const ok = await copyToClipboard(currentRawText);
     if (ok) {
-      copyBtn.textContent = '✅ 已複製';
+      copyBtn.textContent = '已複製';
       setTimeout(() => {
-        copyBtn.textContent = '📋 複製';
+        copyBtn.textContent = '複製';
       }, 1600);
     }
   });
@@ -1529,9 +1563,9 @@
     }
 
     if (replaced) {
-      replaceBtn.textContent = '✅ 已替換';
+      replaceBtn.textContent = '已替換';
       setTimeout(() => {
-        replaceBtn.textContent = '✍️ 替換選取文字';
+        replaceBtn.textContent = '替換選取文字';
       }, 1600);
     }
   });

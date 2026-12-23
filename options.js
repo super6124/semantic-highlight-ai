@@ -184,7 +184,7 @@
       const deleteBtn = document.createElement('button');
       deleteBtn.type = 'button';
       deleteBtn.className = 'btn btn-danger-ghost';
-      deleteBtn.textContent = '🗑️ 刪除';
+      deleteBtn.textContent = '刪除';
       deleteBtn.dataset.id = item.id;
       deleteBtn.addEventListener('click', () => handleDeleteInstruction(item.id));
 
@@ -255,21 +255,21 @@
       if (Array.isArray(plugin.agentTools) && plugin.agentTools.includes('get_exchange_rates')) {
         const toolTag = document.createElement('span');
         toolTag.className = 'plugin-tag is-tool';
-        toolTag.textContent = '⚡ 即時匯率工具';
+        toolTag.textContent = '即時匯率工具';
         metaEl.appendChild(toolTag);
       }
 
       if (Array.isArray(plugin.agentTools) && plugin.agentTools.includes('open_url')) {
         const toolTag = document.createElement('span');
         toolTag.className = 'plugin-tag is-tool';
-        toolTag.textContent = '⚡ 開啟分頁工具';
+        toolTag.textContent = '開啟分頁工具';
         metaEl.appendChild(toolTag);
       }
 
       if (Array.isArray(plugin.actions) && plugin.actions.some((a) => a.urlTemplate)) {
         const urlTag = document.createElement('span');
         urlTag.className = 'plugin-tag is-tool';
-        urlTag.textContent = '⚡ 0ms 網址直開';
+        urlTag.textContent = '0ms 網址直開';
         metaEl.appendChild(urlTag);
       }
 
@@ -306,7 +306,7 @@
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.className = 'btn btn-danger-ghost';
-      removeBtn.textContent = '🗑️ 移除';
+      removeBtn.textContent = '移除';
       removeBtn.addEventListener('click', () => handleRemovePlugin(plugin.id));
 
       controls.appendChild(switchLabel);
@@ -334,7 +334,7 @@
     const next = currentPlugins.map((p) => (p.id === id ? { ...p, enabled: Boolean(enabled) } : p));
     try {
       await savePlugins(next);
-      showToast(enabled ? '✅ 已啟用外掛' : '⏸️ 已停用外掛', 'info');
+      showToast(enabled ? '已啟用外掛' : '已停用外掛', 'info');
     } catch (err) {
       showToast(`更新外掛狀態失敗：${err.message || err}`, 'error');
     }
@@ -345,7 +345,7 @@
     const next = currentPlugins.filter((p) => p.id !== id);
     try {
       await savePlugins(next);
-      showToast(`🗑️ 已移除外掛「${target ? target.name : id}」`, 'info');
+      showToast(`已移除外掛「${target ? target.name : id}」`, 'info');
     } catch (err) {
       showToast(`移除外掛失敗：${err.message || err}`, 'error');
     }
@@ -367,7 +367,7 @@
       await savePlugins(merged);
       const restoredCount = defaults.filter((d) => !existingIds.has(d.id)).length;
       showToast(
-        restoredCount > 0 ? `↺ 已還原 ${restoredCount} 個預設外掛` : '↺ 已重新啟用所有預設外掛',
+        restoredCount > 0 ? `已還原 ${restoredCount} 個預設外掛` : '已重新啟用所有預設外掛',
         'success'
       );
     } catch (err) {
@@ -451,7 +451,7 @@
       els.newPluginActionLabel.value = '';
       els.newPluginUrlTemplate.value = '';
       els.newPluginActionPrompt.value = '';
-      showToast(`✅ 已新增外掛「${name}」`, 'success');
+      showToast(`已新增外掛「${name}」`, 'success');
     } catch (err) {
       showToast(`新增外掛失敗：${err.message || err}`, 'error');
     }
@@ -498,7 +498,7 @@
   function handleToggleApiKey() {
     const isPassword = els.apiKey.type === 'password';
     els.apiKey.type = isPassword ? 'text' : 'password';
-    els.toggleApiKey.textContent = isPassword ? '🙈' : '👁️';
+    els.toggleApiKey.textContent = isPassword ? '隱藏' : '顯示';
     els.toggleApiKey.setAttribute('aria-pressed', String(isPassword));
   }
 
@@ -521,7 +521,7 @@
 
     try {
       await chrome.storage.local.set(payload);
-      showToast('✅ 設定已儲存', 'success');
+      showToast('設定已儲存', 'success');
     } catch (err) {
       showToast(`儲存失敗：${err.message || err}`, 'error');
     }
@@ -548,7 +548,7 @@
 
     els.testConnectionBtn.disabled = true;
     const originalLabel = els.testConnectionBtn.textContent;
-    els.testConnectionBtn.textContent = '⏳ 測試中...';
+    els.testConnectionBtn.textContent = '測試中...';
     setConnectionStatus(`正在測試連線至 ${baseUrl}/models ...`, 'info');
 
     const controller = new AbortController();
@@ -584,8 +584,8 @@
         } catch {
           // Non-JSON 200 response still indicates reachable endpoint
         }
-        setConnectionStatus(`✅ 連線成功！${detail}`, 'success');
-        showToast('✅ API 連線測試成功', 'success');
+        setConnectionStatus(`連線成功：${detail}`, 'success');
+        showToast('API 連線測試成功', 'success');
         return;
       }
 
@@ -599,36 +599,36 @@
 
       if (response.status === 403 && isOllama) {
         setConnectionStatus(
-          '❌ 連線被拒 (HTTP 403)。\n' +
-            '💡 本地 Ollama 提示：瀏覽器擴充功能存取本機 Ollama 需要開啟 CORS，請設定環境變數 OLLAMA_ORIGINS=* 後重新啟動 Ollama 服務。',
+          '連線被拒 (HTTP 403)。\n' +
+            '本地 Ollama 提示：瀏覽器擴充功能存取本機 Ollama 需要開啟 CORS，請設定環境變數 OLLAMA_ORIGINS=* 後重新啟動 Ollama 服務。',
           'error'
         );
       } else if (response.status === 401) {
         setConnectionStatus(
-          `❌ 驗證失敗 (HTTP 401)：請檢查 API 金鑰是否正確或已過期。${errorBody ? `\n伺服器訊息：${errorBody}` : ''}`,
+          `驗證失敗 (HTTP 401)：請檢查 API 金鑰是否正確或已過期。${errorBody ? `\n伺服器訊息：${errorBody}` : ''}`,
           'error'
         );
       } else if (response.status === 403) {
         setConnectionStatus(
-          `❌ 存取被拒 (HTTP 403)：權限不足或來源遭拒。若使用本地 Ollama，請確認已設定 OLLAMA_ORIGINS=*。${errorBody ? `\n伺服器訊息：${errorBody}` : ''}`,
+          `存取被拒 (HTTP 403)：權限不足或來源遭拒。若使用本地 Ollama，請確認已設定 OLLAMA_ORIGINS=*。${errorBody ? `\n伺服器訊息：${errorBody}` : ''}`,
           'error'
         );
       } else {
         setConnectionStatus(
-          `❌ 連線失敗 (HTTP ${response.status} ${response.statusText})。${errorBody ? `\n伺服器訊息：${errorBody}` : ''}`,
+          `連線失敗 (HTTP ${response.status} ${response.statusText})。${errorBody ? `\n伺服器訊息：${errorBody}` : ''}`,
           'error'
         );
       }
       showToast(`連線測試失敗 (HTTP ${response.status})`, 'error');
     } catch (err) {
       if (err?.name === 'AbortError') {
-        setConnectionStatus('❌ 連線逾時（超過 12 秒），請檢查端點位址與網路狀態。', 'error');
+        setConnectionStatus('連線逾時（超過 12 秒），請檢查端點位址與網路狀態。', 'error');
       } else {
         const ollamaHint = isOllama
-          ? '\n💡 若使用本地 Ollama，請確認 Ollama 正在執行且已設定 OLLAMA_ORIGINS=*。'
+          ? '\n若使用本地 Ollama，請確認 Ollama 正在執行且已設定 OLLAMA_ORIGINS=*。'
           : '';
         setConnectionStatus(
-          `❌ 無法連線至端點：${err?.message || '網路或 CORS 錯誤'}。${ollamaHint}`,
+          `無法連線至端點：${err?.message || '網路或 CORS 錯誤'}。${ollamaHint}`,
           'error'
         );
       }
@@ -679,7 +679,7 @@
       await saveLibrary([...currentLibrary, newItem]);
       els.newInstructionLabel.value = '';
       els.newInstructionPrompt.value = '';
-      showToast(`✅ 已新增指令「${label}」`, 'success');
+      showToast(`已新增指令「${label}」`, 'success');
     } catch (err) {
       showToast(`新增指令失敗：${err.message || err}`, 'error');
     }
@@ -720,7 +720,7 @@
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(`✅ 已匯出 ${payload.length} 筆指令`, 'success');
+    showToast(`已匯出 ${payload.length} 筆指令`, 'success');
   }
 
   function handleTriggerImport() {
@@ -739,12 +739,12 @@
       const text = await file.text();
       parsed = JSON.parse(text);
     } catch {
-      showToast('❌ 匯入失敗：檔案不是有效的 JSON 格式', 'error');
+      showToast('匯入失敗：檔案不是有效的 JSON 格式', 'error');
       return;
     }
 
     if (!Array.isArray(parsed)) {
-      showToast('❌ 匯入失敗：JSON 根節點必須是指令陣列', 'error');
+      showToast('匯入失敗：JSON 根節點必須是指令陣列', 'error');
       return;
     }
 
@@ -766,7 +766,7 @@
     }
 
     if (validEntries.length === 0) {
-      showToast('❌ 匯入失敗：找不到有效的 { label, prompt } 指令項目', 'error');
+      showToast('匯入失敗：找不到有效的 { label, prompt } 指令項目', 'error');
       return;
     }
 
@@ -803,14 +803,14 @@
     }
 
     if (added.length === 0) {
-      showToast(`ℹ️ 匯入完成：所有 ${skipped} 筆指令皆已存在`, 'info');
+      showToast(`匯入完成：所有 ${skipped} 筆指令皆已存在`, 'info');
       return;
     }
 
     try {
       await saveLibrary([...currentLibrary, ...added]);
       const skipNote = skipped > 0 ? `（略過 ${skipped} 筆重複）` : '';
-      showToast(`✅ 成功匯入 ${added.length} 筆指令${skipNote}`, 'success');
+      showToast(`已匯入 ${added.length} 筆指令${skipNote}`, 'success');
     } catch (err) {
       showToast(`匯入儲存失敗：${err.message || err}`, 'error');
     }

@@ -6,70 +6,78 @@
   <title>Semantic Highlight AI — 本機功能測試頁</title>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --surface-subtle: #f1f3f6;
-      --text: #181b20;
-      --text-muted: #596273;
-      --border: #e2e6ee;
-      --accent: #2563eb;
-      --accent-soft: rgba(37, 99, 235, 0.1);
-      --code-bg: #f4f6fa;
-      --code-text: #1e293b;
-      --ok-bg: #ecfdf5;
-      --ok-border: #a7f3d0;
-      --ok-text: #065f46;
-      --warn-bg: #fffbeb;
-      --warn-border: #fde68a;
-      --warn-text: #92400e;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.04);
-      --radius: 14px;
+      color-scheme: dark;
+      --unslop-color-background: #08090a;
+      --unslop-color-surface: #0f1011;
+      --unslop-color-surface-elevated: #161719;
+      --unslop-color-text: #f7f8f8;
+      --unslop-color-text-muted: #9297a1;
+      --unslop-color-border: rgba(255, 255, 255, 0.09);
+      --unslop-color-border-strong: rgba(255, 255, 255, 0.16);
+      --unslop-color-accent: #5e6ad2;
+      --unslop-color-accent-text: #ffffff;
+      --unslop-color-interactive: #1c1e22;
+      --unslop-color-interactive-hover: #25282e;
+      --unslop-color-success: #4cb782;
+      --unslop-color-warning: #d7a642;
+      --unslop-color-danger: #eb5757;
+      --unslop-color-info: #70a5eb;
+      --unslop-color-focus: #5e6ad2;
+      --unslop-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      --unslop-font-mono: "Berkeley Mono", SFMono-Regular, Consolas, monospace;
+      --unslop-text-xs: 0.75rem;
+      --unslop-text-sm: 0.875rem;
+      --unslop-text-base: 0.875rem;
+      --unslop-text-lg: 1.125rem;
+      --unslop-text-2xl: 1.5rem;
+      --unslop-tracking-display: -0.045em;
+      --unslop-tracking-body: -0.011em;
+      --unslop-radius-sm: 4px;
+      --unslop-radius-md: 6px;
+      --unslop-radius-lg: 8px;
+      --unslop-radius-full: 9999px;
+      --unslop-space-4: 4px;
+      --unslop-space-8: 8px;
+      --unslop-space-12: 12px;
+      --unslop-space-16: 16px;
+      --unslop-space-20: 20px;
+      --unslop-space-24: 24px;
+      --unslop-space-32: 32px;
+      --unslop-space-64: 64px;
+      --unslop-duration: 140ms;
+      --unslop-easing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --unslop-content-max: 864px;
+      --unslop-content-inset: 24px;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f1217;
-        --surface: #171b22;
-        --surface-subtle: #1f2530;
-        --text: #eef1f6;
-        --text-muted: #9aa4b5;
-        --border: #2a3140;
-        --accent: #60a5fa;
-        --accent-soft: rgba(96, 165, 250, 0.14);
-        --code-bg: #12161d;
-        --code-text: #e2e8f0;
-        --ok-bg: rgba(16, 185, 129, 0.12);
-        --ok-border: rgba(52, 211, 153, 0.35);
-        --ok-text: #6ee7b7;
-        --warn-bg: rgba(245, 158, 11, 0.12);
-        --warn-border: rgba(251, 191, 36, 0.38);
-        --warn-text: #fcd34d;
-        --shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-      }
-    }
-
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
     }
 
     body {
       margin: 0;
-      padding: 32px 20px 64px;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-      line-height: 1.7;
+      padding: 0;
+      background-color: var(--unslop-color-background);
+      color: var(--unslop-color-text);
+      font-family: var(--unslop-font-sans);
+      font-size: var(--unslop-text-base);
+      letter-spacing: var(--unslop-tracking-body);
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 820px;
-      margin: 0 auto;
+      max-width: var(--unslop-content-max);
+      margin-inline: auto;
+      padding: var(--unslop-space-32) var(--unslop-content-inset) var(--unslop-space-64);
     }
 
     header {
-      margin-bottom: 24px;
+      margin-bottom: var(--unslop-space-24);
+      padding-bottom: var(--unslop-space-16);
+      border-bottom: 1px solid var(--unslop-color-border);
       user-select: none;
     }
 
@@ -78,134 +86,152 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 8px;
+      gap: var(--unslop-space-12);
+      margin-bottom: var(--unslop-space-8);
     }
 
     h1 {
       margin: 0;
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: var(--unslop-text-2xl);
+      font-weight: 600;
+      letter-spacing: var(--unslop-tracking-display);
+      line-height: 1.2;
+      color: var(--unslop-color-text);
     }
 
     .subtitle {
       margin: 0;
-      color: var(--text-muted);
-      font-size: 0.96rem;
+      color: var(--unslop-color-text-muted);
+      font-size: var(--unslop-text-sm);
+      max-width: 65ch;
     }
 
     .status-banner {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      padding: 13px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 0.93rem;
-      line-height: 1.6;
-      margin-bottom: 24px;
+      gap: var(--unslop-space-12);
+      padding: var(--unslop-space-12) var(--unslop-space-16);
+      border-radius: var(--unslop-radius-md);
+      background-color: var(--unslop-color-surface-elevated);
+      border: 1px solid var(--unslop-color-border);
+      color: var(--unslop-color-text);
+      font-size: var(--unslop-text-sm);
+      line-height: 1.55;
+      margin-bottom: var(--unslop-space-24);
       user-select: none;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      transition: background-color var(--unslop-duration) var(--unslop-easing), border-color var(--unslop-duration) var(--unslop-easing);
     }
 
     .status-banner.status-ready {
       display: inline-flex;
       align-items: center;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background-color: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
+      padding: var(--unslop-space-8) var(--unslop-space-12);
+      border-radius: var(--unslop-radius-full);
+      background-color: var(--unslop-color-surface-elevated);
+      border-color: var(--unslop-color-success);
+      color: var(--unslop-color-success);
       font-weight: 500;
     }
 
     .status-banner.status-missing {
-      background-color: var(--warn-bg);
-      border-color: var(--warn-border);
-      color: var(--warn-text);
+      background-color: var(--unslop-color-surface-elevated);
+      border-color: var(--unslop-color-warning);
+      color: var(--unslop-color-warning);
     }
 
     .status-banner code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.86em;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: rgba(127, 127, 127, 0.16);
+      font-family: var(--unslop-font-mono);
+      font-size: var(--unslop-text-xs);
+      padding: 2px var(--unslop-space-4);
+      border-radius: var(--unslop-radius-sm);
+      background: var(--unslop-color-background);
+      border: 1px solid var(--unslop-color-border);
+      color: var(--unslop-color-text);
     }
 
-    .cards {
+    .scenarios {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: var(--unslop-space-16);
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px 22px;
-      box-shadow: var(--shadow);
+    .scenario {
+      background: var(--unslop-color-surface);
+      border: 1px solid var(--unslop-color-border);
+      border-radius: var(--unslop-radius-lg);
+      padding: var(--unslop-space-20);
     }
 
-    .card-header {
+    .scenario-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: var(--unslop-space-12);
+      margin-bottom: var(--unslop-space-8);
       user-select: none;
     }
 
-    .card-title {
+    .scenario-title {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--unslop-space-8);
       margin: 0;
-      font-size: 1.05rem;
+      font-size: var(--unslop-text-lg);
       font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--unslop-color-text);
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      letter-spacing: 0.02em;
+      height: 22px;
+      min-width: 28px;
+      padding: 0 var(--unslop-space-8);
+      border-radius: var(--unslop-radius-sm);
+      font-family: var(--unslop-font-mono);
+      font-size: var(--unslop-text-xs);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      background: var(--unslop-color-interactive);
+      border: 1px solid var(--unslop-color-border);
+      color: var(--unslop-color-text-muted);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
 
     .hint {
-      margin: 0 0 12px;
-      font-size: 0.87rem;
-      color: var(--text-muted);
+      margin: 0 0 var(--unslop-space-12);
+      font-size: var(--unslop-text-sm);
+      color: var(--unslop-color-text-muted);
+      max-width: 65ch;
       user-select: none;
     }
 
     .sample-text {
       margin: 0;
-      padding: 14px 16px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 1.03rem;
-      color: var(--text);
+      padding: var(--unslop-space-12) var(--unslop-space-16);
+      background: var(--unslop-color-surface-elevated);
+      border: 1px solid var(--unslop-color-border);
+      border-radius: var(--unslop-radius-md);
+      font-size: 0.9375rem;
+      color: var(--unslop-color-text);
+      font-variant-numeric: tabular-nums;
       user-select: text;
     }
 
     .sample-code {
       margin: 0;
-      padding: 14px 16px;
-      background: var(--code-bg);
-      color: var(--code-text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 0.92rem;
+      padding: var(--unslop-space-12) var(--unslop-space-16);
+      background: var(--unslop-color-background);
+      color: var(--unslop-color-text);
+      border: 1px solid var(--unslop-color-border);
+      border-radius: var(--unslop-radius-md);
+      font-family: var(--unslop-font-mono);
+      font-size: 0.8125rem;
       line-height: 1.6;
       overflow-x: auto;
       user-select: text;
@@ -214,28 +240,33 @@
     .editor-wrap {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: var(--unslop-space-12);
     }
 
     textarea {
       width: 100%;
       min-height: 104px;
-      padding: 14px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--text);
+      padding: var(--unslop-space-12) var(--unslop-space-16);
+      border-radius: var(--unslop-radius-md);
+      border: 1px solid var(--unslop-color-border);
+      background: var(--unslop-color-background);
+      color: var(--unslop-color-text);
       font-family: inherit;
-      font-size: 1.02rem;
-      line-height: 1.7;
+      font-size: 0.9375rem;
+      line-height: 1.6;
       resize: vertical;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color var(--unslop-duration) var(--unslop-easing);
     }
 
-    textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
+    textarea:hover {
+      border-color: var(--unslop-color-border-strong);
+    }
+
+    textarea:focus-visible {
+      border-color: var(--unslop-color-focus);
+      outline: 2px solid var(--unslop-color-focus);
+      outline-offset: 1px;
     }
 
     .editor-actions {
@@ -243,35 +274,51 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: var(--unslop-space-12);
       user-select: none;
     }
 
     .editor-tip {
-      font-size: 0.84rem;
-      color: var(--text-muted);
+      font-size: var(--unslop-text-xs);
+      color: var(--unslop-color-text-muted);
     }
 
     .btn-reset {
       appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 6px 13px;
-      border-radius: 8px;
-      font-size: 0.87rem;
+      height: 32px;
+      padding: 0 var(--unslop-space-12);
+      border: 1px solid var(--unslop-color-border);
+      background: var(--unslop-color-interactive);
+      color: var(--unslop-color-text);
+      border-radius: var(--unslop-radius-md);
+      font-family: inherit;
+      font-size: var(--unslop-text-xs);
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color var(--unslop-duration) var(--unslop-easing), border-color var(--unslop-duration) var(--unslop-easing);
     }
 
-    .btn-reset:hover {
-      background: var(--surface-subtle);
-      border-color: var(--accent);
+    .btn-reset:hover:not(:disabled) {
+      background: var(--unslop-color-interactive-hover);
+      border-color: var(--unslop-color-border-strong);
     }
 
-    .btn-reset:active {
-      transform: translateY(1px);
+    .btn-reset:focus-visible {
+      outline: 2px solid var(--unslop-color-focus);
+      outline-offset: 2px;
+    }
+
+    .btn-reset:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .status-banner,
+      textarea,
+      .btn-reset {
+        transition: none;
+      }
     }
   </style>
 </head>
@@ -288,49 +335,49 @@
       正在偵測 Semantic Highlight AI 擴充套件狀態…
     </div>
 
-    <section class="cards">
-      <article class="card">
-        <div class="card-header">
-          <h2 class="card-title"><span class="badge">01</span> 貨幣測試</h2>
+    <section class="scenarios" aria-label="功能驗收測試情境">
+      <article class="scenario">
+        <div class="scenario-header">
+          <h2 class="scenario-title"><span class="badge tabular-nums">01</span> 貨幣測試</h2>
         </div>
         <p class="hint">試著反白「4000美元」或「$150 USD」，驗證自動貨幣換算（HKD）提示與快速動作。</p>
         <p class="sample-text">這台工作站配置售價 4000美元，國際運費另外需要 $150 USD。</p>
       </article>
 
-      <article class="card">
-        <div class="card-header">
-          <h2 class="card-title"><span class="badge">02</span> 時區測試</h2>
+      <article class="scenario">
+        <div class="scenario-header">
+          <h2 class="scenario-title"><span class="badge tabular-nums">02</span> 時區測試</h2>
         </div>
         <p class="hint">試著反白「3:00 PM EST」，驗證跨時區換算至香港／台北時間。</p>
         <p class="sample-text">線上技術發布會將於 3:00 PM EST 準時開始。</p>
       </article>
 
-      <article class="card">
-        <div class="card-header">
-          <h2 class="card-title"><span class="badge">03</span> 程式碼測試</h2>
+      <article class="scenario">
+        <div class="scenario-header">
+          <h2 class="scenario-title"><span class="badge tabular-nums">03</span> 程式碼測試</h2>
         </div>
         <p class="hint">試著反白下方函式片段，驗證程式碼解釋與錯誤檢查動作。</p>
         <pre class="sample-code"><code>const fetchUser = async (id) => { const res = await fetch('/api/' + id); return res.json(); };</code></pre>
       </article>
 
-      <article class="card">
-        <div class="card-header">
-          <h2 class="card-title"><span class="badge">04</span> 外文段落測試</h2>
+      <article class="scenario">
+        <div class="scenario-header">
+          <h2 class="scenario-title"><span class="badge tabular-nums">04</span> 外文段落測試</h2>
         </div>
         <p class="hint">試著反白整段英文，驗證繁體中文翻譯與重點摘要。</p>
         <p class="sample-text">Software architecture is about making fundamental structural choices that are costly to change once implemented.</p>
       </article>
 
-      <article class="card">
-        <div class="card-header">
-          <h2 class="card-title"><span class="badge">05</span> 可編輯留言框（測試錯別字潤飾與一鍵替換）</h2>
+      <article class="scenario">
+        <div class="scenario-header">
+          <h2 class="scenario-title"><span class="badge tabular-nums">05</span> 可編輯留言框（測試錯別字潤飾與一鍵替換）</h2>
         </div>
         <p class="hint">在下方輸入框內全選或反白部分文字，執行「修正錯別字」或「潤飾」後，測試一鍵替換回原輸入框。</p>
         <div class="editor-wrap">
           <textarea id="editable-sample" aria-label="可編輯測試留言框">我覺得這篇文章寫的太好了，以經迫不及待想分響給朋友了，在座各位應該都感同深受吧？</textarea>
           <div class="editor-actions">
             <span class="editor-tip">內含多處常見錯別字（的／得、以經、分響、感同深受）供潤飾測試</span>
-            <button type="button" id="reset-btn" class="btn-reset">↺ 重置預設文字</button>
+            <button type="button" id="reset-btn" class="btn-reset">重置預設文字</button>
           </div>
         </div>
       </article>
@@ -348,23 +395,21 @@
         const isReady = document.documentElement.dataset.semanticHighlightReady === '1';
         if (isReady) {
           bannerEl.className = 'status-banner status-ready';
-          bannerEl.textContent = '✅ Semantic Highlight AI 擴充套件已就緒 — 請直接反白下方文字測試';
+          bannerEl.textContent = '已就緒 — Semantic Highlight AI 擴充套件運作中，請直接反白下方文字測試';
         } else {
           bannerEl.className = 'status-banner status-missing';
           bannerEl.innerHTML =
-            '⚠️ <strong>尚未偵測到 Semantic Highlight AI 擴充套件。</strong>' +
+            '<strong>尚未偵測到 Semantic Highlight AI 擴充套件。</strong>' +
             '若您是直接雙擊以 <code>file://</code> 開啟本頁，請前往 <code>chrome://extensions/</code> → ' +
             '<strong>Semantic Highlight AI</strong> → <strong>詳細資料</strong>，開啟「<strong>允許存取檔案網址</strong>」後重新整理頁面' +
             '（或於專案目錄執行 <code>python -m http.server</code> 以本機網址開啟）。';
         }
       }
 
-      // 立即檢查，並於 400ms 與 1200ms 再次確認
       updateStatusBanner();
       setTimeout(updateStatusBanner, 400);
       setTimeout(updateStatusBanner, 1200);
 
-      // 若擴充套件在更晚的時間點注入標記，也即時更新狀態列
       if (typeof MutationObserver !== 'undefined') {
         const observer = new MutationObserver(updateStatusBanner);
         observer.observe(document.documentElement, {
