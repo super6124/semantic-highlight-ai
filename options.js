@@ -249,6 +249,13 @@
         metaEl.appendChild(toolTag);
       }
 
+      if (Array.isArray(plugin.agentTools) && plugin.agentTools.includes('open_url')) {
+        const toolTag = document.createElement('span');
+        toolTag.className = 'plugin-tag is-tool';
+        toolTag.textContent = '⚡ 開啟分頁工具';
+        metaEl.appendChild(toolTag);
+      }
+
       for (const act of plugin.actions) {
         const actTag = document.createElement('span');
         actTag.className = 'plugin-tag';

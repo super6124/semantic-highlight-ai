@@ -89,6 +89,25 @@
         },
       ],
     },
+    {
+      id: 'plugin-browser-open',
+      name: '🔗 瀏覽器開啟網頁',
+      description:
+        '允許 AI 在你輸入「去官網」「打開」「搜尋」等指令時直接開啟新分頁，並在偵測到網址時顯示快速開啟按鈕。',
+      enabled: true,
+      builtin: true,
+      matcherType: 'regex',
+      pattern: 'https?://[^\\s]+|\\bwww\\.[a-z0-9-]+\\.[a-z]{2,}[^\\s]*',
+      flags: 'i',
+      agentTools: ['open_url'],
+      actions: [
+        {
+          label: '🔗 開啟網址',
+          prompt:
+            '請使用 open_url 工具在新分頁開啟選取文字中的網址；第一行用粗體寫出已開啟的網址。',
+        },
+      ],
+    },
   ];
 
   function cloneDefaultPlugins() {

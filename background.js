@@ -109,6 +109,28 @@ const AGENT_TOOLS_SCHEMA = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'open_url',
+      description:
+        '在瀏覽器開啟新分頁並前往指定的 https:// 或 http:// 網址。當使用者要求「去官網」、「打開網頁」、「前往」、「開啟連結」或搜尋某主題頁面時使用。',
+      parameters: {
+        type: 'object',
+        properties: {
+          url: {
+            type: 'string',
+            description: '完整且有效的 https:// 或 http:// 網址（例如 https://aistudio.google.com/）。',
+          },
+          active: {
+            type: 'boolean',
+            description: '選填：是否立即切換至該新分頁，預設為 true。',
+          },
+        },
+        required: ['url'],
+      },
+    },
+  },
 ];
 
 // In-flight deduplication guard for concurrent offscreen document creation
@@ -283,6 +305,11 @@ function buildAgentToolsPrompt(activeTools) {
   if (names.has('run_javascript')) {
     lines.push(
       '- `run_javascript({ code })`：在無網路的本機隔離沙盒中執行 JavaScript 進行精準計算；`code` 必須以 `return <結果>;` 結尾。'
+    );
+  }
+  if (names.has('open_url')) {
+    lines.push(
+      '- `open_url({ url, active })`：當使用者要求「去官網」「打開」「前往」「開啟連結」時，直接呼叫此工具在新分頁開啟 https:// 網址（若不確定確切官網網址，可開啟 Google 搜尋頁 `https://www.google.com/search?q=...`）。'
     );
   }
   return lines.join('\n');
@@ -600,6 +627,45 @@ async function toolRunJavascript(args) {
 }
 
 /**
+ * Built-in tool: open an https:// or http:// URL in a new browser tab.
+ * @param {{ url?: string, active?: boolean }} args
+ * @returns {Promise<{ ok: boolean, openedUrl?: string, error?: string }>}
+ */
+async function toolOpenUrl(args) {
+  let rawUrl = typeof args?.url === 'string' ? args.url.trim() : '';
+  if (!rawUrl) {
+    return { ok: false, error: '未提供要開啟的網址。' };
+  }
+  if (/^www\./i.test(rawUrl)) {
+    rawUrl = `https://${rawUrl}`;
+  }
+
+  let parsed = null;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return { ok: false, error: `網址格式無效：${rawUrl}` };
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return { ok: false, error: `基於安全限制，僅允許開啟 http:// 或 https:// 網址（收到 ${parsed.protocol}）。` };
+  }
+
+  try {
+    await chrome.tabs.create({
+      url: parsed.href,
+      active: args?.active !== false,
+    });
+    return { ok: true, openedUrl: parsed.href };
+  } catch (err) {
+    return {
+      ok: false,
+      error: `無法開啟新分頁：${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+}
+
+/**
  * Dispatch a tool call by name and return a JSON-serializable result object.
  * @param {string} name
  * @param {string} rawArgs
@@ -621,6 +687,9 @@ async function executeAgentTool(name, rawArgs, signal) {
   }
   if (name === 'run_javascript') {
     return await toolRunJavascript(parsedArgs);
+  }
+  if (name === 'open_url') {
+    return await toolOpenUrl(parsedArgs);
   }
   return { ok: false, error: `未知的工具名稱：${name}` };
 }
@@ -1166,6 +1235,8 @@ chrome.runtime.onConnect.addListener((port) => {
               safePostMessage({ type: 'STATUS', text: '💱 正在查詢即時匯率...' });
             } else if (tc.function.name === 'run_javascript') {
               safePostMessage({ type: 'STATUS', text: '🧮 正在本機沙盒執行計算...' });
+            } else if (tc.function.name === 'open_url') {
+              safePostMessage({ type: 'STATUS', text: '🔗 正在開啟新分頁...' });
             } else {
               safePostMessage({ type: 'STATUS', text: '⚙️ 正在執行工具...' });
             }

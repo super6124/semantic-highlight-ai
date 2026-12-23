@@ -177,16 +177,37 @@
   }
 
   function formatInlineMarkdown(escapedLine) {
-    const codeTokens = [];
-    let processed = escapedLine.replace(/`([^`\n]+)`/g, (_, code) => {
-      const idx = codeTokens.length;
-      codeTokens.push(`<code class="sh-inline-code">${code}</code>`);
-      return `\u0000CODE${idx}\u0000`;
-    });
+    const tokens = [];
+    const stash = (html) => {
+      const idx = tokens.length;
+      tokens.push(html);
+      return `\u0000TOK${idx}\u0000`;
+    };
 
+    // 1. Inline code first so URLs/bold inside code stay untouched
+    let processed = escapedLine.replace(/`([^`\n]+)`/g, (_, code) =>
+      stash(`<code class="sh-inline-code">${code}</code>`)
+    );
+
+    // 2. Markdown links [text](https://...)
+    processed = processed.replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      (_, label, href) =>
+        stash(`<a class="sh-link" href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`)
+    );
+
+    // 3. Bare http(s) URLs
+    processed = processed.replace(
+      /(https?:\/\/[^\s<>"'`\u0000]+?)(?=[.,;:!?)]*(?:\s|$|\u0000))/g,
+      (url) =>
+        stash(`<a class="sh-link" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`)
+    );
+
+    // 4. Bold
     processed = processed.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
 
-    processed = processed.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || '');
+    // Restore stashed tokens (allow bold wrapping a stashed link)
+    processed = processed.replace(/\u0000TOK(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || '');
     return processed;
   }
 
@@ -730,6 +751,17 @@
 
     .sh-spacer {
       height: 6px;
+    }
+
+    .sh-link {
+      color: var(--sh-accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-all;
+    }
+
+    .sh-link:hover {
+      color: var(--sh-accent-hover);
     }
 
     .sh-inline-code {
