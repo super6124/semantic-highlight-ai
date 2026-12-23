@@ -777,8 +777,8 @@
 
         <div class="toggle-row">
           <div class="toggle-text">
-            <label class="toggle-title" for="enableAiRouter">啟用 AI 語義動態路由</label>
-            <span class="toggle-desc">反白文字時自動分析語境並推薦 2–3 個快捷指令</span>
+            <label class="toggle-title" for="enableAiRouter">啟用 AI 自動推薦選項（語義動態路由）</label>
+            <span class="toggle-desc">關閉後反白文字不會自動呼叫 AI 掃描生成選項，完全零延遲，直接等你自行點擊外掛或輸入指令</span>
           </div>
           <label class="switch">
             <input type="checkbox" id="enableAiRouter" />
@@ -799,6 +799,17 @@
             autocomplete="off"
             spellcheck="false"
           />
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <label class="toggle-title" for="showDefaultActions">顯示通用預設 AI 按鈕（解釋重點 / 翻譯潤飾）</label>
+            <span class="toggle-desc">關閉後，未命中外掛規則時不自動顯示預設 AI 按鈕，只保留常駐外掛、個人選擇庫與底部輸入框</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showDefaultActions" checked />
+            <span class="slider"></span>
+          </label>
         </div>
 
         <div class="toggle-row">

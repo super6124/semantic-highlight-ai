@@ -7,6 +7,7 @@
     'mainModel',
     'enableAiRouter',
     'routerModel',
+    'showDefaultActions',
     'enableAgentTools',
     'installedPlugins',
     'customLibrary',
@@ -38,6 +39,7 @@
     enableAiRouter: document.getElementById('enableAiRouter'),
     routerModelField: document.getElementById('routerModelField'),
     routerModel: document.getElementById('routerModel'),
+    showDefaultActions: document.getElementById('showDefaultActions'),
     enableAgentTools: document.getElementById('enableAgentTools'),
     presetOpenRouter: document.getElementById('presetOpenRouter'),
     presetOllama: document.getElementById('presetOllama'),
@@ -463,6 +465,7 @@
       els.mainModel.value = typeof data.mainModel === 'string' ? data.mainModel : '';
       els.enableAiRouter.checked = Boolean(data.enableAiRouter);
       els.routerModel.value = typeof data.routerModel === 'string' ? data.routerModel : '';
+      els.showDefaultActions.checked = data.showDefaultActions !== false;
       els.enableAgentTools.checked = data.enableAgentTools !== false;
       updateRouterDimState();
 
@@ -507,6 +510,7 @@
       mainModel: normalizeText(els.mainModel.value),
       enableAiRouter: Boolean(els.enableAiRouter.checked),
       routerModel: normalizeText(els.routerModel.value),
+      showDefaultActions: Boolean(els.showDefaultActions.checked),
       enableAgentTools: Boolean(els.enableAgentTools.checked),
     };
 

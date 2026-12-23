@@ -11,6 +11,7 @@
 
   // --- Synced Settings State ---
   let enableAiRouter = false;
+  let showDefaultActions = true;
   let customLibrary = [];
   let installedPlugins =
     typeof globalThis.cloneDefaultPlugins === 'function'
@@ -62,17 +63,21 @@
 
   function loadSettings() {
     try {
-      chrome.storage.local.get(['enableAiRouter', 'customLibrary', 'installedPlugins'], (data) => {
-        if (chrome.runtime.lastError || !data) return;
-        enableAiRouter = Boolean(data.enableAiRouter);
-        customLibrary = normalizeLibrary(data.customLibrary);
-        if (typeof globalThis.normalizePlugins === 'function') {
-          installedPlugins = globalThis.normalizePlugins(data.installedPlugins);
+      chrome.storage.local.get(
+        ['enableAiRouter', 'showDefaultActions', 'customLibrary', 'installedPlugins'],
+        (data) => {
+          if (chrome.runtime.lastError || !data) return;
+          enableAiRouter = Boolean(data.enableAiRouter);
+          showDefaultActions = data.showDefaultActions !== false;
+          customLibrary = normalizeLibrary(data.customLibrary);
+          if (typeof globalThis.normalizePlugins === 'function') {
+            installedPlugins = globalThis.normalizePlugins(data.installedPlugins);
+          }
+          if (isVisible) {
+            renderLibrarySection();
+          }
         }
-        if (isVisible) {
-          renderLibrarySection();
-        }
-      });
+      );
     } catch (_) {
       // Ignore if extension context invalidated
     }
@@ -83,6 +88,9 @@
       if (areaName !== 'local') return;
       if (changes.enableAiRouter) {
         enableAiRouter = Boolean(changes.enableAiRouter.newValue);
+      }
+      if (changes.showDefaultActions) {
+        showDefaultActions = changes.showDefaultActions.newValue !== false;
       }
       if (changes.installedPlugins && typeof globalThis.normalizePlugins === 'function') {
         installedPlugins = globalThis.normalizePlugins(changes.installedPlugins.newValue);
@@ -1198,10 +1206,12 @@
     combined.forEach((act) => {
       actionsContainer.appendChild(createActionPill(act));
     });
+    actionsContainer.style.display = combined.length > 0 ? '' : 'none';
     clampCurrentPosition();
   }
 
   function renderLoadingSkeletons() {
+    actionsContainer.style.display = '';
     actionsContainer.innerHTML = `
       <span class="sh-skeleton" aria-label="AI 路由分析中"></span>
       <span class="sh-skeleton" aria-hidden="true"></span>
@@ -1671,6 +1681,7 @@
     panel.classList.add('sh-visible');
 
     // Layer 1: 0ms local semantic rule engine
+    const fallbackActions = showDefaultActions ? DEFAULT_ACTIONS : [];
     const layer1 = detectLayer1Rules(currentSelectedText);
     if (layer1) {
       renderActionButtons(layer1.actions);
@@ -1690,15 +1701,15 @@
             if (!chrome.runtime.lastError && res && res.ok && Array.isArray(res.actions) && res.actions.length > 0) {
               renderActionButtons(res.actions.slice(0, 3));
             } else {
-              renderActionButtons(DEFAULT_ACTIONS);
+              renderActionButtons(fallbackActions);
             }
           }
         );
       } catch (_) {
-        renderActionButtons(DEFAULT_ACTIONS);
+        renderActionButtons(fallbackActions);
       }
     } else {
-      renderActionButtons(DEFAULT_ACTIONS);
+      renderActionButtons(fallbackActions);
     }
 
     if (keepPinnedPos) {
