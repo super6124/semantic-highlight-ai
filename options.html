@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semantic Highlight AI — 設定</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-base: #f3f6fb;
+      --bg-grad-1: rgba(99, 102, 241, 0.14);
+      --bg-grad-2: rgba(14, 165, 233, 0.12);
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-strong: rgba(255, 255, 255, 0.9);
+      --surface-subtle: rgba(241, 245, 249, 0.72);
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --danger-border: rgba(220, 38, 38, 0.25);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --success-border: rgba(5, 150, 105, 0.28);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --shadow-card: 0 12px 36px -12px rgba(15, 23, 42, 0.1), 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+      --shadow-toast: 0 14px 30px -8px rgba(15, 23, 42, 0.25);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-base: #0b1120;
+        --bg-grad-1: rgba(99, 102, 241, 0.2);
+        --bg-grad-2: rgba(14, 165, 233, 0.14);
+        --surface: rgba(15, 23, 42, 0.68);
+        --surface-strong: rgba(30, 41, 59, 0.82);
+        --surface-subtle: rgba(30, 41, 59, 0.55);
+        --border: rgba(248, 250, 252, 0.1);
+        --border-strong: rgba(248, 250, 252, 0.18);
+        --text: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent: #6366f1;
+        --accent-hover: #818cf8;
+        --accent-soft: rgba(99, 102, 241, 0.2);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.14);
+        --danger-border: rgba(248, 113, 113, 0.3);
+        --success: #34d399;
+        --success-soft: rgba(52, 211, 153, 0.14);
+        --success-border: rgba(52, 211, 153, 0.3);
+        --warning: #fbbf24;
+        --warning-soft: rgba(251, 191, 36, 0.14);
+        --shadow-card: 0 18px 42px -14px rgba(0, 0, 0, 0.5), 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+        --shadow-toast: 0 16px 34px -8px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-grad-1), transparent 42%),
+        radial-gradient(circle at 88% 18%, var(--bg-grad-2), transparent 45%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .presets-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: opacity 0.2s ease;
+    }
+
+    .field.is-dimmed {
+      opacity: 0.48;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      padding: 10px 13px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .input-mono {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    .textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .input:focus,
+    .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .input::placeholder,
+    .textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.8;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .input-group .input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .toggle-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border-strong);
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    .switch input:focus-visible + .slider {
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-strong);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .btn-chip {
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-chip:hover:not(:disabled) {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-icon {
+      padding: 0 12px;
+      min-width: 44px;
+    }
+
+    .btn-danger-ghost {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    .status-box {
+      display: none;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      border: 1px solid transparent;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .status-box.is-visible {
+      display: block;
+    }
+
+    .status-box.is-success {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .status-box.is-error {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .status-box.is-info {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .add-instruction-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .add-instruction-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .library-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .library-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .library-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      transition: border-color 0.16s ease;
+    }
+
+    .library-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .library-item-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .library-item-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .library-item-prompt {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .library-empty {
+      padding: 28px 16px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 999;
+      max-width: 380px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-toast);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.is-success {
+      border-color: var(--success-border);
+    }
+
+    .toast.is-error {
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        padding: 22px 14px 64px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .add-instruction-row {
+        grid-template-columns: 1fr;
+      }
+
+      .library-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .library-item .btn-danger-ghost {
+        align-self: flex-end;
+      }
+
+      .toast {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="brand">
+        <img class="brand-icon" src="icons/icon-48.png" alt="Semantic Highlight AI 圖示" />
+        <div>
+          <h1>Semantic Highlight AI</h1>
+          <p>零依賴語義反白 AI 助手設定與個人指令庫</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="api-settings-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="api-settings-heading" class="card-title">⚙️ API 與模型設定</h2>
+          <p class="card-subtitle">支援所有 OpenAI 相容介面，金鑰僅儲存在本機瀏覽器。</p>
+        </div>
+        <div class="presets" role="group" aria-label="快速填入端點預設值">
+          <span class="presets-label">快速填入端點：</span>
+          <button type="button" id="presetOpenRouter" class="btn btn-chip">OpenRouter</button>
+          <button type="button" id="presetOllama" class="btn btn-chip">本地 Ollama</button>
+        </div>
+      </div>
+
+      <form id="settingsForm" class="form-grid" novalidate>
+        <div class="field">
+          <label class="field-label" for="apiBaseUrl">
+            <span>API Base URL</span>
+            <span class="field-hint">相容 /chat/completions 與 /models</span>
+          </label>
+          <input
+            type="url"
+            id="apiBaseUrl"
+            class="input input-mono"
+            placeholder="https://openrouter.ai/api/v1"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="apiKey">
+            <span>API 金鑰</span>
+            <span class="field-hint">本地 Ollama 可留空</span>
+          </label>
+          <div class="input-group">
+            <input
+              type="password"
+              id="apiKey"
+              class="input input-mono"
+              placeholder="請輸入您的 API Key"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              type="button"
+              id="toggleApiKey"
+              class="btn btn-secondary btn-icon"
+              aria-label="顯示或隱藏 API 金鑰"
+              aria-pressed="false"
+              title="顯示 / 隱藏金鑰"
+            >👁️</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="mainModel">
+            <span>主力模型（Main Model）</span>
+            <span class="field-hint">負責實際回答與串流輸出</span>
+          </label>
+          <input
+            type="text"
+            id="mainModel"
+            class="input input-mono"
+            placeholder="deepseek/deepseek-chat"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <label class="toggle-title" for="enableAiRouter">啟用 AI 語義動態路由</label>
+            <span class="toggle-desc">反白文字時自動分析語境並推薦 2–3 個快捷指令</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="enableAiRouter" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="routerModelField" class="field is-dimmed">
+          <label class="field-label" for="routerModel">
+            <span>路由模型（Router Model）</span>
+            <span class="field-hint">建議使用低延遲輕量模型；留空則沿用主力模型</span>
+          </label>
+          <input
+            type="text"
+            id="routerModel"
+            class="input input-mono"
+            placeholder="openai/gpt-4o-mini"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <label class="toggle-title" for="enableAgentTools">啟用本機沙盒工具執行 (Agent 模式)</label>
+            <span class="toggle-desc">允許 AI 查詢即時匯率，並在瀏覽器隔離沙盒中即時撰寫與執行 JavaScript 進行精準計算（無須安裝外部工具，不支援的模型會自動降級）。</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="enableAgentTools" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" id="saveSettingsBtn" class="btn btn-primary">💾 儲存設定</button>
+          <button type="button" id="testConnectionBtn" class="btn btn-secondary">🔌 測試連線</button>
+        </div>
+
+        <div id="connectionStatus" class="status-box" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="library-heading">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2 id="library-heading" class="card-title">📌 我的指令選擇庫</h2>
+          <span id="libraryCount" class="badge">0 筆</span>
+        </div>
+        <div class="library-toolbar">
+          <button type="button" id="exportLibraryBtn" class="btn btn-secondary">📤 匯出 JSON</button>
+          <button type="button" id="importLibraryBtn" class="btn btn-secondary">📥 匯入 JSON</button>
+          <input
+            type="file"
+            id="importFileInput"
+            class="visually-hidden"
+            accept=".json,application/json"
+          />
+        </div>
+      </div>
+
+      <form id="addInstructionForm" class="add-instruction-panel" novalidate>
+        <div class="add-instruction-row">
+          <div class="field">
+            <label class="field-label" for="newInstructionLabel">
+              <span>指令標籤</span>
+              <span class="field-hint">建議附帶 Emoji 與簡短名稱</span>
+            </label>
+            <input
+              type="text"
+              id="newInstructionLabel"
+              class="input"
+              placeholder="例如：✨ 潤飾為商務語氣"
+              maxlength="60"
+            />
+          </div>
+          <button type="submit" id="addInstructionBtn" class="btn btn-primary">➕ 新增指令</button>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="newInstructionPrompt">
+            <span>指令內容（Prompt）</span>
+            <span class="field-hint">將套用於反白選取的文字</span>
+          </label>
+          <textarea
+            id="newInstructionPrompt"
+            class="textarea"
+            placeholder="例如：請將這段文字改寫為專業、禮貌且精簡的商務繁體中文。"
+          ></textarea>
+        </div>
+      </form>
+
+      <div id="libraryList" class="library-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="options.js"></script>
+</body>
+</html>

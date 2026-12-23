@@ -1,0 +1,8 @@
+{
+  "apiBaseUrl": "https://openrouter.ai/api/v1",
+  "apiKey": "YOUR_API_KEY_HERE",
+  "mainModel": "deepseek/deepseek-chat",
+  "enableAiRouter": false,
+  "routerModel": "openai/gpt-4o-mini",
+  "enableAgentTools": true
+}

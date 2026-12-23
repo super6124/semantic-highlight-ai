@@ -1,0 +1,8 @@
+# Local configuration containing API keys
+default-config.json
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
