@@ -148,12 +148,26 @@
     }
   }
 
+  function getAlwaysActions() {
+    const out = [];
+    for (const plugin of installedPlugins) {
+      if (!plugin || plugin.enabled === false || plugin.matcherType !== 'always') continue;
+      if (!Array.isArray(plugin.actions)) continue;
+      for (const act of plugin.actions) {
+        if (act && act.label && (act.urlTemplate || act.prompt)) {
+          out.push(act);
+        }
+      }
+    }
+    return out;
+  }
+
   function detectLayer1Rules(text) {
     const trimmed = text.trim();
     if (!trimmed) return null;
 
     for (const plugin of installedPlugins) {
-      if (!plugin || plugin.enabled === false) continue;
+      if (!plugin || plugin.enabled === false || plugin.matcherType === 'always') continue;
       if (!Array.isArray(plugin.actions) || plugin.actions.length === 0) continue;
       if (matchesPlugin(plugin, trimmed)) {
         return {
@@ -1135,23 +1149,54 @@
   }
 
   // --- Rendering Action Pills & Library ---
+  function createActionPill(act) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sh-pill';
+    btn.textContent = act.label;
+    btn.title = act.urlTemplate
+      ? `直接開啟：${act.urlTemplate}`
+      : act.prompt || act.label;
+    btn.addEventListener('click', () => {
+      if (act.urlTemplate) {
+        const targetUrl = act.urlTemplate.replace(
+          /\{\{text\}\}/g,
+          encodeURIComponent(currentSelectedText.trim())
+        );
+        try {
+          chrome.runtime.sendMessage({ type: 'OPEN_URL_DIRECT', url: targetUrl });
+        } catch (_) {
+          window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        }
+        if (!isPinned) {
+          hidePanel();
+        }
+        return;
+      }
+      executePrompt({
+        instruction: act.prompt,
+        displayLabel: act.label,
+        isAdHoc: false,
+        isFollowUp: false
+      });
+    });
+    return btn;
+  }
+
   function renderActionButtons(actions) {
     actionsContainer.innerHTML = '';
-    actions.forEach((act) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'sh-pill';
-      btn.textContent = act.label;
-      btn.title = act.prompt;
-      btn.addEventListener('click', () => {
-        executePrompt({
-          instruction: act.prompt,
-          displayLabel: act.label,
-          isAdHoc: false,
-          isFollowUp: false
-        });
-      });
-      actionsContainer.appendChild(btn);
+    const alwaysActions = getAlwaysActions();
+    const seenLabels = new Set();
+    const combined = [...actions, ...alwaysActions].filter((act) => {
+      if (!act || !act.label) return false;
+      const key = act.label.trim();
+      if (seenLabels.has(key)) return false;
+      seenLabels.add(key);
+      return true;
+    });
+
+    combined.forEach((act) => {
+      actionsContainer.appendChild(createActionPill(act));
     });
     clampCurrentPosition();
   }
@@ -1161,6 +1206,10 @@
       <span class="sh-skeleton" aria-label="AI 路由分析中"></span>
       <span class="sh-skeleton" aria-hidden="true"></span>
     `;
+    const alwaysActions = getAlwaysActions();
+    alwaysActions.forEach((act) => {
+      actionsContainer.appendChild(createActionPill(act));
+    });
   }
 
   function renderLibrarySection() {

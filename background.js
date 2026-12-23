@@ -1303,6 +1303,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === 'OPEN_URL_DIRECT') {
+    (async () => {
+      const result = await toolOpenUrl({ url: message.url, active: true });
+      sendResponse(result);
+    })();
+    return true;
+  }
+
   if (message.type === 'ROUTE_ACTIONS') {
     (async () => {
       const result = await handleRouteActions(message.payload || {});

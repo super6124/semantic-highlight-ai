@@ -108,13 +108,31 @@
         },
       ],
     },
+    {
+      id: 'plugin-web-search',
+      name: '🔍 快速網頁搜尋（常駐）',
+      description:
+        '每次反白文字都會顯示，點擊直接在新分頁開啟 Google 搜尋（0ms 免消耗 AI 額度；可在下方新增 YouTube、維基百科等更多常駐搜尋）。',
+      enabled: true,
+      builtin: true,
+      matcherType: 'always',
+      pattern: '',
+      flags: '',
+      agentTools: [],
+      actions: [
+        {
+          label: '🔍 Google',
+          urlTemplate: 'https://www.google.com/search?q={{text}}',
+        },
+      ],
+    },
   ];
 
   function cloneDefaultPlugins() {
     return JSON.parse(JSON.stringify(DEFAULT_PLUGINS));
   }
 
-  const VALID_MATCHER_TYPES = new Set(['currency', 'timezone', 'code', 'foreign', 'regex']);
+  const VALID_MATCHER_TYPES = new Set(['always', 'currency', 'timezone', 'code', 'foreign', 'regex']);
 
   function normalizePlugins(raw) {
     if (raw === undefined || raw === null) {
@@ -141,9 +159,21 @@
 
       const actions = Array.isArray(item.actions)
         ? item.actions
-            .filter((a) => a && typeof a.label === 'string' && typeof a.prompt === 'string')
-            .map((a) => ({ label: a.label.trim(), prompt: a.prompt.trim() }))
-            .filter((a) => a.label && a.prompt)
+            .filter((a) => a && typeof a.label === 'string')
+            .map((a) => {
+              const label = a.label.trim();
+              const prompt = typeof a.prompt === 'string' ? a.prompt.trim() : '';
+              const urlTemplate = typeof a.urlTemplate === 'string' ? a.urlTemplate.trim() : '';
+              if (!label) return null;
+              if (urlTemplate && /^https?:\/\//i.test(urlTemplate)) {
+                return { label, urlTemplate };
+              }
+              if (prompt) {
+                return { label, prompt };
+              }
+              return null;
+            })
+            .filter(Boolean)
         : [];
 
       if (actions.length === 0) continue;

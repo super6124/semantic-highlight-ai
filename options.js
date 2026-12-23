@@ -57,8 +57,14 @@
     pluginsList: document.getElementById('pluginsList'),
     addPluginForm: document.getElementById('addPluginForm'),
     newPluginName: document.getElementById('newPluginName'),
+    newPluginMatcherType: document.getElementById('newPluginMatcherType'),
+    newPluginActionType: document.getElementById('newPluginActionType'),
+    newPluginPatternField: document.getElementById('newPluginPatternField'),
     newPluginPattern: document.getElementById('newPluginPattern'),
     newPluginActionLabel: document.getElementById('newPluginActionLabel'),
+    newPluginUrlField: document.getElementById('newPluginUrlField'),
+    newPluginUrlTemplate: document.getElementById('newPluginUrlTemplate'),
+    newPluginPromptField: document.getElementById('newPluginPromptField'),
     newPluginActionPrompt: document.getElementById('newPluginActionPrompt'),
     toast: document.getElementById('toast'),
   };
@@ -190,6 +196,8 @@
 
   function getMatcherBadgeText(plugin) {
     switch (plugin.matcherType) {
+      case 'always':
+        return '常駐：每次反白都顯示';
       case 'currency':
         return '內建規則：貨幣金額';
       case 'timezone':
@@ -254,6 +262,13 @@
         toolTag.className = 'plugin-tag is-tool';
         toolTag.textContent = '⚡ 開啟分頁工具';
         metaEl.appendChild(toolTag);
+      }
+
+      if (Array.isArray(plugin.actions) && plugin.actions.some((a) => a.urlTemplate)) {
+        const urlTag = document.createElement('span');
+        urlTag.className = 'plugin-tag is-tool';
+        urlTag.textContent = '⚡ 0ms 網址直開';
+        metaEl.appendChild(urlTag);
       }
 
       for (const act of plugin.actions) {
@@ -358,37 +373,73 @@
     }
   }
 
+  function updatePluginFormVisibility() {
+    const isRegex = els.newPluginMatcherType.value === 'regex';
+    els.newPluginPatternField.classList.toggle('is-dimmed', !isRegex);
+    els.newPluginPattern.disabled = !isRegex;
+
+    const isUrl = els.newPluginActionType.value === 'url';
+    els.newPluginUrlField.hidden = !isUrl;
+    els.newPluginPromptField.hidden = isUrl;
+  }
+
   async function handleAddPlugin(event) {
     event.preventDefault();
     const name = normalizeText(els.newPluginName.value);
+    const matcherType = els.newPluginMatcherType.value === 'regex' ? 'regex' : 'always';
+    const actionType = els.newPluginActionType.value === 'prompt' ? 'prompt' : 'url';
     const pattern = normalizeText(els.newPluginPattern.value);
     const actionLabel = normalizeText(els.newPluginActionLabel.value);
+    const urlTemplate = normalizeText(els.newPluginUrlTemplate.value);
     const actionPrompt = normalizeText(els.newPluginActionPrompt.value);
 
-    if (!name || !pattern || !actionLabel || !actionPrompt) {
-      showToast('請完整填寫外掛名稱、正規表達式、按鈕標籤與執行指令。', 'error');
+    if (!name || !actionLabel) {
+      showToast('請填寫外掛名稱與按鈕標籤。', 'error');
       return;
     }
 
-    try {
-      // Validate regex syntax before saving
-      new RegExp(pattern, 'i');
-    } catch (err) {
-      showToast(`正規表達式語法錯誤：${err.message || err}`, 'error');
-      return;
+    if (matcherType === 'regex') {
+      if (!pattern) {
+        showToast('Regex 模式請填寫觸發正規表達式。', 'error');
+        return;
+      }
+      try {
+        new RegExp(pattern, 'i');
+      } catch (err) {
+        showToast(`正規表達式語法錯誤：${err.message || err}`, 'error');
+        return;
+      }
+    }
+
+    let actionObj = null;
+    if (actionType === 'url') {
+      if (!urlTemplate || !/^https?:\/\//i.test(urlTemplate)) {
+        showToast('網址模板必須以 https:// 或 http:// 開頭（可用 {{text}} 代表反白文字）。', 'error');
+        return;
+      }
+      actionObj = { label: actionLabel, urlTemplate };
+    } else {
+      if (!actionPrompt) {
+        showToast('AI 指令模式請填寫執行指令（Prompt）。', 'error');
+        return;
+      }
+      actionObj = { label: actionLabel, prompt: actionPrompt };
     }
 
     const newPlugin = {
       id: `plugin-custom-${Date.now()}`,
       name,
-      description: `自訂規則外掛（按鈕：${actionLabel}）`,
+      description:
+        actionType === 'url'
+          ? `點擊直接開啟：${urlTemplate}`
+          : `自訂 AI 規則外掛（按鈕：${actionLabel}）`,
       enabled: true,
       builtin: false,
-      matcherType: 'regex',
-      pattern,
+      matcherType,
+      pattern: matcherType === 'regex' ? pattern : '',
       flags: 'i',
       agentTools: [],
-      actions: [{ label: actionLabel, prompt: actionPrompt }],
+      actions: [actionObj],
     };
 
     try {
@@ -396,8 +447,9 @@
       els.newPluginName.value = '';
       els.newPluginPattern.value = '';
       els.newPluginActionLabel.value = '';
+      els.newPluginUrlTemplate.value = '';
       els.newPluginActionPrompt.value = '';
-      showToast(`✅ 已新增自訂外掛「${name}」`, 'success');
+      showToast(`✅ 已新增外掛「${name}」`, 'success');
     } catch (err) {
       showToast(`新增外掛失敗：${err.message || err}`, 'error');
     }
@@ -782,7 +834,10 @@
     els.settingsForm.addEventListener('submit', handleSaveSettings);
     els.testConnectionBtn.addEventListener('click', handleTestConnection);
     els.restorePluginsBtn.addEventListener('click', handleRestoreDefaultPlugins);
+    els.newPluginMatcherType.addEventListener('change', updatePluginFormVisibility);
+    els.newPluginActionType.addEventListener('change', updatePluginFormVisibility);
     els.addPluginForm.addEventListener('submit', handleAddPlugin);
+    updatePluginFormVisibility();
     els.addInstructionForm.addEventListener('submit', handleAddInstruction);
     els.exportLibraryBtn.addEventListener('click', handleExportLibrary);
     els.importLibraryBtn.addEventListener('click', handleTriggerImport);

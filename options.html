@@ -842,20 +842,43 @@
           <div class="field">
             <label class="field-label" for="newPluginName">
               <span>新增自訂外掛名稱</span>
-              <span class="field-hint">例如：🔗 網址摘要</span>
+              <span class="field-hint">例如：▶️ YouTube 搜尋</span>
             </label>
             <input
               type="text"
               id="newPluginName"
               class="input"
-              placeholder="例如：📦 訂單 / 單號查詢"
+              placeholder="例如：▶️ YouTube 搜尋"
               maxlength="60"
             />
           </div>
           <div class="field">
+            <label class="field-label" for="newPluginMatcherType">
+              <span>觸發時機</span>
+              <span class="field-hint">常駐或符合 Regex 時出現</span>
+            </label>
+            <select id="newPluginMatcherType" class="input">
+              <option value="always">每次反白都顯示（常駐按鈕）</option>
+              <option value="regex">符合正規表達式時顯示（Regex）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="plugin-grid-2">
+          <div class="field">
+            <label class="field-label" for="newPluginActionType">
+              <span>執行動作類型</span>
+              <span class="field-hint">網址直開不消耗 AI 額度</span>
+            </label>
+            <select id="newPluginActionType" class="input">
+              <option value="url">🔗 直接開啟網址模板（0ms 免 AI）</option>
+              <option value="prompt">🤖 送交 AI 執行指令（Prompt）</option>
+            </select>
+          </div>
+          <div id="newPluginPatternField" class="field is-dimmed">
             <label class="field-label" for="newPluginPattern">
               <span>觸發正規表達式（Regex）</span>
-              <span class="field-hint">不區分大小寫，符合即顯示按鈕</span>
+              <span class="field-hint">僅在 Regex 模式需要填寫</span>
             </label>
             <input
               type="text"
@@ -872,20 +895,35 @@
           <div class="field">
             <label class="field-label" for="newPluginActionLabel">
               <span>按鈕標籤</span>
-              <span class="field-hint">觸發時顯示在選取條上的按鈕文字</span>
+              <span class="field-hint">顯示在反白選取條上的按鈕文字</span>
             </label>
             <input
               type="text"
               id="newPluginActionLabel"
               class="input"
-              placeholder="例如：🔍 解析內容"
+              placeholder="例如：▶️ YouTube"
               maxlength="50"
             />
           </div>
           <button type="submit" id="addPluginBtn" class="btn btn-primary">➕ 新增外掛</button>
         </div>
 
-        <div class="field">
+        <div id="newPluginUrlField" class="field">
+          <label class="field-label" for="newPluginUrlTemplate">
+            <span>網址模板（URL Template）</span>
+            <span class="field-hint">用 {{text}} 代表反白選取的文字</span>
+          </label>
+          <input
+            type="url"
+            id="newPluginUrlTemplate"
+            class="input input-mono"
+            placeholder="例如：https://www.youtube.com/results?search_query={{text}}"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div id="newPluginPromptField" class="field" hidden>
           <label class="field-label" for="newPluginActionPrompt">
             <span>執行指令（Prompt）</span>
             <span class="field-hint">點擊按鈕時交給 AI 執行的指令</span>
